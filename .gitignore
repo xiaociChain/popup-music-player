@@ -1,0 +1,29 @@
+# ===== Python =====
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+.numba_cache/
+
+# ===== 运行日志（每次运行都会重新生成）=====
+logs/
+*.log
+
+# ===== 大体积音频/视频资源（保留在本地，不提交到 Git）=====
+assets/vocals/*.wav
+assets/video/*.mp4
+assets/video/*.mkv
+
+# ===== 版权相关素材（开源仓库不携带，本地保留）=====
+# 原曲 MIDI、由 MIDI 生成的音符表、歌词均属原作品版权范围：
+# 开源时只公开代码与工具，素材由使用者自行准备。
+data/midi/*.mid
+data/midi_analysis.json
+data/lyrics/
+
+# ===== IDE / 系统杂项 =====
+.idea/
+.vscode/
+Thumbs.db
+Desktop.ini

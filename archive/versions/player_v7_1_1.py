@@ -1,0 +1,1616 @@
+# -*- coding: utf-8 -*-
+"""
+弹窗音乐演奏器 v7.1.1 — 音高映射 + 乐器分区错开
+=====================================================
+功能：用 Windows 原生窗口 + 系统声音"弹奏"《人是猫》的伴奏 + 人声 + 实时声音更换 + 音量调节
+日期：2026-08-15
+
+v7.1.1 相比 v7.1 的改动（视觉错开重新设计）：
+    1. 旋律乐器：音高 → 垂直位置映射
+       - 屏幕水平四分区：大提琴(左) / 陶笛(左中) / 音栓风琴(右中) / 音乐盒(右)
+       - 每个分区内，音符的 MIDI 值映射到 Y 坐标
+         高音 → 屏幕上方（y 小），低音 → 屏幕下方（y 大）
+       - 同乐器连续音符水平微偏移（每次 +15px），形成斜向阶梯
+       - 超出分区宽度时回绕到起始 x
+
+    2. 打击乐器：格子阵固定位置
+       - 屏幕右下角两行布局
+       - 行1（y≈800）：低音鼓/军鼓/电子军鼓/边击/拍掌/踩镲
+       - 行2（y≈700）：牛铃/高音地嗵/打点镲/铃铛/铃鼓/飞溅镲/击碎镲/击木/三角铁/沙锤
+       - 每个乐器有固定 x 位置，每次触发在同一位置出现
+
+    3. 窗口尺寸：260×80（缩小，让更多窗口同时显示）
+    4. 窗口生命周期：保持 SetTimer 0.8 秒自动销毁
+    5. 去掉集块系统（INSTRUMENT_BLOCK_MAP / _blocks），改为直接位置计算
+
+v7.1 继承（不变）：
+    pywin32 原生窗口 + SetTimer 自动销毁 + 系统图标 + LOGFONT 中文字体
+    + ExtTextOut 绘制 + 声音更换 + 音量调节 + 人声裁剪
+
+v7.0 继承：
+    CreateWindowEx + WS_EX_TOPMOST + 工作线程消息泵
+"""
+
+# ============================================================
+# 第一部分：导入库 + 警告抑制
+# ============================================================
+
+import tkinter as tk        # GUI 控制面板界面
+from tkinter import ttk     # ttk 控件（Scale 滑块）
+import pygame               # 声音播放引擎
+import numpy as np          # 数组运算
+import json                 # JSON 读写
+import os                   # 文件路径操作
+import math                 # 数学运算
+import time                 # 时间计算
+import random               # 随机数
+import logging              # 日志系统
+import warnings             # 警告控制
+import sys                  # 系统操作
+import glob                 # 文件通配符（扫描 Media 目录）
+import threading            # 多线程（弹窗工作线程）
+import queue as _queue      # 线程安全队列（弹窗请求传递）
+import ctypes               # V7.1：调用 user32/gdi32 中 pywin32 缺失的 API
+
+# pywin32（V7.0 新增：原生 Windows 窗口）
+import win32gui             # 窗口创建、消息泵、GDI 绘制
+import win32con             # Windows 常量（窗口样式、消息 ID、图标 ID 等）
+import win32api             # 系统信息（屏幕分辨率、模块句柄）
+
+# 第三方库
+import librosa              # 音频分析
+from pydub import AudioSegment
+from pydub.silence import detect_leading_silence
+
+# 抑制无害警告
+warnings.filterwarnings("ignore", category=FutureWarning)
+warnings.filterwarnings("ignore", category=RuntimeWarning)
+
+# ============================================================
+# 第二部分：配置常量
+# ============================================================
+
+MEDIA_DIR = r"C:\Windows\Media"
+MIDI_JSON_PATH = r"F:\tranffg\midi_analysis.json"
+# 人声文件路径（程序会自动用 pydub 裁剪前导静音）
+VOCALS_PATH = r"D:\FFOutput\人是猫_人声.wav"
+VOCALS_TRIMMED_PATH = r"F:\tranffg\vocals_trimmed.wav"
+LOG_PATH = r"F:\tranffg\player_v7_1_1.log"
+
+# 默认音量
+VOCALS_VOLUME = 0.7          # 人声音量
+MASTER_VOLUME = 0.8          # 乐器总音量倍率
+
+# 静音检测
+SILENCE_THRESHOLD_DB = -40.0
+SILENCE_CHUNK_MS = 10
+
+# 状态窗口
+STATUS_WINDOW_SECONDS = 1.5
+STATUS_REFRESH_MS = 200
+
+# 弹窗
+MAX_POPUPS = 15              # V7.0: 最大同时显示窗口数（v6 是 8）
+
+# V7.1.1 原生窗口参数（缩小窗口尺寸，让更多窗口同时显示）
+POPUP_TIMEOUT_MS = 800       # 窗口自动关闭时间（0.8 秒）
+POPUP_WIDTH = 260            # 窗口宽度（V7.1.1：300→260）
+POPUP_HEIGHT = 80            # 窗口高度（V7.1.1：100→80）
+WS_EX_NOACTIVATE = 0x08000000  # 窗口不抢焦点
+
+# V7.1.1 旋律乐器分区配置
+# 每个乐器占据屏幕水平的一个区域，区域内：
+#   - 水平微偏移：连续音符每次 +offset_x，形成斜向阶梯，超出 zone_width 回绕
+#   - 垂直位置：由音符的 MIDI 值映射，高音在上(y小)，低音在下(y大)
+#   - min_y / max_y：限制 Y 坐标范围，避免超出屏幕
+MELODIC_POSITIONS = {
+    "大提琴": {
+        "base_x": 30,          # 分区起始 x（最左侧）
+        "base_y": 600,         # 最低音对应的 y（偏底部）
+        "offset_x": 15,        # 每次水平递增（斜向阶梯）
+        "min_y": 50,           # 最高音 y 限制（不超出顶部）
+        "max_y": 700,          # 最低音 y 限制
+        "zone_width": 420,     # 分区宽度（超出后 x 回绕到 base_x）
+        "midi_min": 36,        # 该乐器最低 MIDI 值（C2）
+        "midi_max": 84,        # 该乐器最高 MIDI 值（C5）
+    },
+    "陶笛": {
+        "base_x": 480,
+        "base_y": 600,
+        "offset_x": 15,
+        "min_y": 50,
+        "max_y": 700,
+        "zone_width": 460,
+        "midi_min": 55,
+        "midi_max": 93,
+    },
+    "音栓风琴": {
+        "base_x": 960,
+        "base_y": 600,
+        "offset_x": 15,
+        "min_y": 50,
+        "max_y": 700,
+        "zone_width": 460,
+        "midi_min": 48,
+        "midi_max": 84,
+    },
+    "音乐盒": {
+        "base_x": 1440,
+        "base_y": 600,
+        "offset_x": 15,
+        "min_y": 50,
+        "max_y": 700,
+        "zone_width": 460,
+        "midi_min": 60,
+        "midi_max": 96,
+    },
+}
+
+# V7.1.1 打击乐器格子阵配置
+# 右下角三行布局，每个乐器有固定 x 坐标，每次触发在同一位置出现
+# 注意：x 最大值需 ≤ (screen_w - POPUP_WIDTH) = 1920 - 260 = 1660
+# 行1（y=800）：节奏基底（低音鼓/军鼓/电子军鼓/边击/拍掌/踩镲）
+# 行2（y=700）：填充音色（牛铃/高音地嗵/打点镲/铃铛/铃鼓/飞溅镲/击碎镲）
+# 行3（y=620）：点缀音色（击木/三角铁/沙锤/未知打击乐）
+PERCUSSION_POSITIONS = {
+    # --- 行1：靠近任务栏（y=800）---
+    "低音鼓":       {"x": 1340, "y": 800},
+    "军鼓":         {"x": 1400, "y": 800},
+    "电子军鼓":     {"x": 1460, "y": 800},
+    "边击":         {"x": 1520, "y": 800},
+    "拍掌":         {"x": 1580, "y": 800},
+    "踩镲":         {"x": 1640, "y": 800},
+
+    # --- 行2：上方一行（y=700）---
+    "牛铃":         {"x": 1320, "y": 700},
+    "高音地嗵":     {"x": 1380, "y": 700},
+    "打点镲1":      {"x": 1440, "y": 700},
+    "铃铛":         {"x": 1500, "y": 700},
+    "铃鼓":         {"x": 1560, "y": 700},
+    "飞溅镲":       {"x": 1620, "y": 700},
+
+    # --- 行3：再上方一行（y=620）---
+    "击碎镲2":      {"x": 1320, "y": 620},
+    "击木":         {"x": 1380, "y": 620},
+    "闷音三角铁":   {"x": 1440, "y": 620},
+    "开音三角铁":   {"x": 1500, "y": 620},
+    "沙锤":         {"x": 1560, "y": 620},
+    "未知打击乐":   {"x": 1620, "y": 620},
+}
+
+# ============================================================
+# 第三部分：乐器 → Windows 声音映射表
+# ============================================================
+
+MELODIC_MAP = {
+    "Cello":           ("Windows Balloon.wav",            "大提琴"),
+    "Ocarina":         ("Windows Notify.wav",             "陶笛"),
+    "Music Box":       ("chimes.wav",                     "音乐盒"),
+    # v5.0 改动：音栓风琴从 chord.wav 改为 Windows Battery Critical.wav
+    "Drawbar Organ":   ("Windows Battery Critical.wav",   "音栓风琴"),
+}
+
+# v6.0 改动：合并打击乐 8 组 → 4 组
+PERCUSSION_MAP = {
+    # 组1：低音鼓（2 种 MIDI → 1 个声音）
+    35: ("Windows Default.wav",       "低音鼓"),
+    36: ("Windows Default.wav",       "低音鼓"),
+
+    # 组2：军鼓+边击+拍手+踩镲（5 种 MIDI → 1 个声音）
+    38: ("Windows Critical Stop.wav", "军鼓"),
+    40: ("Windows Critical Stop.wav", "电子军鼓"),
+    37: ("Windows Critical Stop.wav", "边击"),
+    39: ("Windows Critical Stop.wav", "拍手"),
+    42: ("Windows Critical Stop.wav", "踩镲"),
+
+    # 组3：牛铃（保留）
+    56: ("Windows Ding.wav",          "牛铃"),
+
+    # 组4：其余全部合并（11 种 MIDI → 1 个声音）
+    43: ("Windows Error.wav",         "高音地嗵"),
+    51: ("Windows Error.wav",         "打点镲1"),
+    53: ("Windows Error.wav",         "铃铛"),
+    54: ("Windows Error.wav",         "铃鼓"),
+    55: ("Windows Error.wav",         "飞溅镲"),
+    57: ("Windows Error.wav",         "击碎镲2"),
+    75: ("Windows Hardware Fail.wav", "击木"),
+    27: ("Windows Pop-up Blocked.wav","未知打击乐"),
+    80: ("Windows Pop-up Blocked.wav","闷音三角铁"),
+    81: ("Windows Pop-up Blocked.wav","开音三角铁"),
+    82: ("Windows Pop-up Blocked.wav","沙锤"),
+}
+
+# ============================================================
+# 第四部分（V7.0 新增）：声音 → Windows 窗口类型映射
+# ============================================================
+
+# 每种 Windows 声音对应一种原生窗口类型（图标 + 标题）
+#
+# 映射关系参考 Windows 系统声音事件：
+#   SystemHand / SystemCritical = 错误/严重停止 → IDI_ERROR（红色 X）
+#     对应 API：MessageBox(MB_ICONERROR) / MessageBox(MB_ICONSTOP)
+#   SystemExclamation = 警告 → IDI_WARNING（黄色三角形 !）
+#     对应 API：MessageBox(MB_ICONEXCLAMATION)
+#   SystemAsterisk = 信息/提示 → IDI_INFORMATION（蓝色 i）
+#     对应 API：MessageBox(MB_ICONASTERISK)
+#   SystemDefault = 默认消息 → IDI_APPLICATION（应用图标）
+#     对应 API：MessageBox(MB_OK)
+#   SystemNotification = 通知 → IDI_INFORMATION
+#     对应 API：Shell_NotifyIcon(NIF_INFO)（气球/Toast 通知）
+#
+# 注意：V7.0 不实际调用 MessageBox/Shell_NotifyIcon
+# （它们会自动播放系统声音，与 pygame 播放的声音重复）
+# 而是用 CreateWindowEx 创建外观相同的原生窗口 + pygame 播放声音
+SOUND_WINDOW_MAP = {
+    # 错误类 - 红色 X 图标
+    "Windows Error.wav":            ("error", "错误"),
+    "Windows Critical Stop.wav":    ("error", "严重错误"),
+    "Windows Hardware Fail.wav":    ("error", "硬件故障"),
+    "Windows Battery Critical.wav":  ("error", "电量严重不足"),
+
+    # 警告类 - 黄色三角形图标
+    "Windows Exclamation.wav":      ("warning", "警告"),
+    "Windows Battery Low.wav":      ("warning", "电量低"),
+    "Windows Pop-up Blocked.wav":   ("warning", "弹出窗口已阻止"),
+
+    # 信息类 - 蓝色 i 图标
+    "Windows Default.wav":          ("info", "消息"),
+    "Windows Ding.wav":             ("info", "提示"),
+    "Windows Balloon.wav":          ("info", "气球通知"),
+    "Windows Notify.wav":           ("info", "通知"),
+    "chimes.wav":                   ("info", "系统提示"),
+}
+
+# ============================================================
+# 第五部分：V7.1.1 已移除集块系统
+# ============================================================
+# V7.1 使用 INSTRUMENT_BLOCK_MAP 将乐器映射到 3 个集块
+# V7.1.1 改为直接使用 MELODIC_POSITIONS 和 PERCUSSION_POSITIONS
+# 位置计算在 Win32PopupManager._calculate_position 中完成
+
+# ============================================================
+# 第六部分（V7.0 新增）：全局变量（窗口过程 + 窗口数据）
+# ============================================================
+
+# 窗口数据字典：hwnd → {"text": str, "icon": int}
+# 在 WM_PAINT 时读取，在 WM_DESTROY 时清理
+_window_data = {}
+
+# 字体句柄（在工作线程中创建，支持中文显示）
+_popup_font = None
+
+# 系统图标缓存（icon_type → HICON 句柄）
+_system_icons = {}
+
+# 窗口过程函数引用（防止被 Python 垃圾回收）
+_wnd_proc_ref = None
+
+
+def _popup_wnd_proc(hwnd, msg, wparam, lparam):
+    """
+    原生弹窗的窗口过程函数
+
+    思路：
+        处理三种核心消息：
+        1. WM_PAINT：绘制系统图标 + 乐器信息文字
+           - 用 BeginPaint 获取设备上下文
+           - 用 DrawIcon 绘制 32x32 系统图标
+           - V7.1：用 ExtTextOut 逐行绘制中文文字（TextOut 在 pywin32 中不存在）
+           - 用 EndPaint 结束绘制
+        2. WM_TIMER：定时器触发（0.5 秒后），销毁窗口
+           - V7.1：用 ctypes.windll.user32.KillTimer 取消定时器（KillTimer 不在 pywin32 中）
+           - DestroyWindow 销毁窗口
+        3. WM_DESTROY：窗口销毁时清理数据
+           - 从 _window_data 字典中移除该窗口的数据
+        其他消息交给 DefWindowProc 默认处理
+    """
+    if msg == win32con.WM_PAINT:
+        # --- 绘制窗口内容 ---
+        hdc, ps = win32gui.BeginPaint(hwnd)
+        data = _window_data.get(hwnd, {})
+        icon = data.get("icon", 0)
+        text = data.get("text", "")
+
+        # 选择字体（支持中文显示）
+        old_font = None
+        if _popup_font:
+            old_font = win32gui.SelectObject(hdc, _popup_font)
+
+        # 绘制系统图标（32x32，位于左上角）
+        if icon:
+            win32gui.DrawIcon(hdc, 8, 10, icon)
+
+        # 绘制文字（在图标右侧，逐行绘制）
+        # V7.1：TextOut → ExtTextOut（pywin32 中 TextOut 不存在）
+        # V7.1.1：适配 260×80 窗口尺寸，起始 y=6，行高 16
+        win32gui.SetBkMode(hdc, win32con.TRANSPARENT)
+        y = 6
+        for line in text.split("\n"):
+            win32gui.ExtTextOut(hdc, 50, y, 0, None, line, None)
+            y += 16
+
+        # 恢复旧字体
+        if old_font:
+            win32gui.SelectObject(hdc, old_font)
+
+        win32gui.EndPaint(hwnd, ps)
+        return 0
+
+    elif msg == win32con.WM_TIMER:
+        # --- 定时器触发：自动关闭窗口 ---
+        # V7.1：KillTimer → ctypes（pywin32 中 KillTimer 不存在）
+        ctypes.windll.user32.KillTimer(hwnd, wparam)
+        win32gui.DestroyWindow(hwnd)
+        return 0
+
+    elif msg == win32con.WM_DESTROY:
+        # --- 窗口销毁：清理数据 ---
+        _window_data.pop(hwnd, None)
+        return 0
+
+    else:
+        # 其他消息交给默认处理
+        return win32gui.DefWindowProc(hwnd, msg, wparam, lparam)
+
+
+# ============================================================
+# 第七部分（V7.0 新增）：Win32PopupManager 类
+# ============================================================
+
+class Win32PopupManager:
+    """
+    原生 Windows 弹窗管理器（V7.1.1：音高映射 + 分区错开）
+
+    核心设计：
+        1. 在独立工作线程中运行 win32gui 消息泵
+        2. 主线程通过线程安全队列提交弹窗请求
+        3. 工作线程创建原生窗口、设置定时器、处理消息
+        4. 每个窗口 0.8 秒后自动销毁
+
+    V7.1.1 位置计算系统：
+        旋律乐器：
+            - 每个乐器在屏幕水平方向有独立分区（base_x + zone_width）
+            - 垂直位置由音符 MIDI 值映射：高音在上(y小)，低音在下(y大)
+            - 连续音符水平微偏移 +offset_x，超出 zone_width 后回绕到 base_x
+        打击乐器：
+            - 格子阵固定位置，每个乐器有固定的 (x, y)
+            - 每次触发在同一位置出现
+    """
+
+    WND_CLASS_NAME = "V711PopupWindow"
+
+    def __init__(self, logger):
+        """初始化弹窗管理器"""
+        self.logger = logger
+        self.screen_w = win32api.GetSystemMetrics(0)  # 屏幕宽度
+        self.screen_h = win32api.GetSystemMetrics(1)  # 屏幕高度
+
+        # V7.1.1：每个旋律乐器的生成计数器（用于水平微偏移）
+        self._gen_count = {}
+
+        # 请求队列（线程安全）
+        self._queue = _queue.Queue()
+
+        # 工作线程
+        self._worker_thread = None
+        self._running = False
+
+        # 保持窗口过程函数引用（防止被垃圾回收）
+        global _wnd_proc_ref
+        _wnd_proc_ref = _popup_wnd_proc
+
+    def _load_icons(self):
+        """
+        加载 Windows 系统图标
+
+        思路：
+            用 win32gui.LoadIcon 加载系统预定义图标
+            - IDI_ERROR (32513): 红色 X，对应错误对话框
+            - IDI_WARNING (32515): 黄色三角形，对应警告对话框
+            - IDI_INFORMATION (32516): 蓝色 i，对应信息对话框
+            - IDI_APPLICATION (32512): 默认应用图标
+            系统图标是共享资源，不需要 DestroyIcon
+        """
+        global _system_icons
+        _system_icons = {
+            "error": win32gui.LoadIcon(0, win32con.IDI_ERROR),
+            "warning": win32gui.LoadIcon(0, win32con.IDI_WARNING),
+            "info": win32gui.LoadIcon(0, win32con.IDI_INFORMATION),
+            "application": win32gui.LoadIcon(0, win32con.IDI_APPLICATION),
+        }
+        self.logger.info("系统图标加载完成（4 种）")
+
+    def _create_font(self):
+        """
+        创建字体（支持中文显示）
+
+        V7.1 修复：
+            win32gui.CreateFont 在当前 pywin32 版本中不存在
+            改用 win32gui.LOGFONT + win32gui.CreateFontIndirect
+
+        思路：
+            1. 创建 LOGFONT 结构体，设置字体属性
+            2. 用 CreateFontIndirect 创建字体句柄
+            3. 如果失败则使用系统默认字体
+        """
+        global _popup_font
+        try:
+            lf = win32gui.LOGFONT()
+            lf.lfHeight = 12                           # 字体高度（V7.1.1：14→12 适配小窗口）
+            lf.lfWeight = 400                          # FW_NORMAL=400
+            lf.lfCharSet = win32con.DEFAULT_CHARSET     # 默认字符集（支持中文）
+            lf.lfFaceName = "Microsoft YaHei"           # 微软雅黑
+            _popup_font = win32gui.CreateFontIndirect(lf)
+            self.logger.info("弹窗字体创建成功（微软雅黑 12px）")
+        except Exception as e:
+            self.logger.warning(f"字体创建失败，将使用默认字体: {e}")
+            _popup_font = None
+
+    def _register_class(self):
+        """
+        注册窗口类
+
+        思路：
+            用 win32gui.WNDCLASS 定义窗口类属性
+            - lpfnWndProc 指向全局的 _popup_wnd_proc 函数
+            - hbrBackground 使用 COLOR_WINDOW+1（浅灰色背景）
+            - lpszClassName 用 "V7PopupWindow" 作为类名
+            如果类已注册（多次启动），忽略错误
+        """
+        wc = win32gui.WNDCLASS()
+        wc.style = win32con.CS_HREDRAW | win32con.CS_VREDRAW
+        wc.lpfnWndProc = _popup_wnd_proc
+        wc.hInstance = win32api.GetModuleHandle(None)
+        wc.hIcon = win32gui.LoadIcon(0, win32con.IDI_APPLICATION)
+        wc.hCursor = win32gui.LoadCursor(0, win32con.IDC_ARROW)
+        wc.hbrBackground = win32con.COLOR_WINDOW + 1  # 浅灰色背景
+        wc.lpszClassName = self.WND_CLASS_NAME
+        try:
+            win32gui.RegisterClass(wc)
+            self.logger.info(f"窗口类注册成功: {self.WND_CLASS_NAME}")
+        except Exception as e:
+            self.logger.warning(f"窗口类注册失败（可能已注册）: {e}")
+
+    def _calculate_melodic_position(self, instrument, frequency):
+        """
+        V7.1.1：根据音高计算旋律乐器窗口位置
+
+        参数：
+            instrument: 乐器名（中文，如"大提琴"）
+            frequency: 音符频率（Hz），用于计算 MIDI 值
+
+        返回：
+            (x, y) 窗口左上角坐标
+
+        计算逻辑：
+            1. 水平位置：base_x + 生成计数 × offset_x，超出 zone_width 回绕
+            2. 垂直位置：MIDI 值归一化到 [0,1]，高音→y小(上)，低音→y大(下)
+               y = min_y + (1 - normalized) × (max_y - min_y)
+        """
+        pos = MELODIC_POSITIONS.get(instrument)
+        if pos is None:
+            # 未配置的乐器：随机位置兜底
+            x = random.randint(100, self.screen_w - POPUP_WIDTH - 100)
+            y = random.randint(100, self.screen_h - POPUP_HEIGHT - 100)
+            return x, y
+
+        # --- 水平位置：计数器递增 + 回绕 ---
+        count = self._gen_count.get(instrument, 0)
+        self._gen_count[instrument] = count + 1
+
+        x = pos["base_x"] + (count * pos["offset_x"]) % pos["zone_width"]
+
+        # --- 垂直位置：音高映射 ---
+        midi = freq_to_midi(frequency)
+        midi_min = pos["midi_min"]
+        midi_max = pos["midi_max"]
+
+        # 归一化到 [0, 1]，超出范围则裁剪
+        normalized = (midi - midi_min) / (midi_max - midi_min)
+        normalized = max(0.0, min(1.0, normalized))
+
+        # 高音在上（y 小），低音在下（y 大）
+        y = pos["min_y"] + (1.0 - normalized) * (pos["max_y"] - pos["min_y"])
+
+        # 边界限制
+        x = max(0, min(x, self.screen_w - POPUP_WIDTH))
+        y = max(0, min(y, self.screen_h - POPUP_HEIGHT))
+
+        return int(x), int(y)
+
+    def _calculate_percussion_position(self, instrument):
+        """
+        V7.1.1：打击乐器格子阵位置
+
+        参数：
+            instrument: 打击乐器名（如"低音鼓"、"军鼓"）
+
+        返回：
+            (x, y) 窗口左上角坐标
+
+        逻辑：
+            每个打击乐器有固定的 (x, y) 坐标，每次触发在同一位置出现
+            未配置的乐器在右下角随机位置兜底
+        """
+        pos = PERCUSSION_POSITIONS.get(instrument)
+        if pos is not None:
+            x = pos["x"]
+            y = pos["y"]
+        else:
+            # 未配置的打击乐：右下角随机兜底
+            x = random.randint(1300, self.screen_w - POPUP_WIDTH)
+            y = random.randint(600, self.screen_h - POPUP_HEIGHT - 50)
+
+        # 边界限制
+        x = max(0, min(x, self.screen_w - POPUP_WIDTH))
+        y = max(0, min(y, self.screen_h - POPUP_HEIGHT))
+
+        return x, y
+
+    def create_popup(self, text, title, icon_type, instrument_name,
+                     is_percussion=False, frequency=440.0):
+        """
+        请求创建一个弹窗（线程安全）
+
+        参数：
+            text: 窗口内容文字（多行，用 \\n 分隔）
+            title: 窗口标题（如"错误"、"警告"等）
+            icon_type: 图标类型（"error"/"warning"/"info"）
+            instrument_name: 乐器名（用于确定位置分区）
+            is_percussion: 是否为打击乐
+            frequency: 音符频率（Hz），旋律乐器用于音高映射 Y 坐标
+
+        思路：
+            1. 检查活跃窗口数是否超过上限
+            2. 旋律乐器：用音高映射计算位置（水平分区 + 垂直音高）
+            3. 打击乐：用格子阵固定位置
+            4. 将请求放入队列，工作线程会取出并创建窗口
+        """
+        if not self._running:
+            return
+
+        # 检查活跃窗口数（_window_data 的长度即为活跃窗口数）
+        if len(_window_data) >= MAX_POPUPS:
+            return
+
+        if not is_percussion:
+            # V7.1.1：旋律乐器 → 音高映射位置
+            x, y = self._calculate_melodic_position(instrument_name, frequency)
+        else:
+            # V7.1.1：打击乐器 → 格子阵固定位置
+            x, y = self._calculate_percussion_position(instrument_name)
+
+        self._queue.put((text, title, icon_type, x, y))
+
+    def start(self):
+        """启动工作线程"""
+        self._running = True
+        self._worker_thread = threading.Thread(target=self._worker_loop, daemon=True)
+        self._worker_thread.start()
+
+    def stop(self):
+        """停止工作线程"""
+        self._running = False
+        self._queue.put(None)  # 发送停止信号唤醒工作线程
+
+    def _worker_loop(self):
+        """
+        工作线程主循环
+
+        思路：
+            1. 初始化：加载图标、创建字体、注册窗口类
+            2. 主循环：
+               a. 从队列取出待创建的弹窗请求
+               b. 用 CreateWindowEx 创建原生窗口
+               c. 设置窗口图标和窗口数据
+               d. 用 ShowWindow 显示窗口（不抢焦点）
+               e. V7.1：用 ctypes.windll.user32.SetTimer 设置 0.5 秒自动关闭
+               f. 用 PumpWaitingMessages 处理消息泵
+            3. 退出时销毁所有活跃窗口
+
+        关键点：
+            - CreateWindowEx 和消息泵必须在同一线程
+            - PumpWaitingMessages 是非阻塞的，处理完待处理消息后立即返回
+            - WM_TIMER 消息由消息泵分发给 WndProc 处理
+        """
+        # --- 初始化 ---
+        self._load_icons()
+        self._create_font()
+        self._register_class()
+        self.logger.info("Win32PopupManager 工作线程已启动")
+
+        # --- 主循环 ---
+        while self._running:
+            # 处理待创建的弹窗请求
+            try:
+                while True:
+                    item = self._queue.get_nowait()
+                    if item is None:
+                        # 收到停止信号
+                        self._running = False
+                        break
+
+                    text, title, icon_type, x, y = item
+
+                    try:
+                        # 创建原生 Windows 窗口
+                        # V7.1：窗口标题统一为"人是猫"（与 v6.0 一致）
+                        hwnd = win32gui.CreateWindowEx(
+                            win32con.WS_EX_TOPMOST | WS_EX_NOACTIVATE,  # 置顶 + 不抢焦点
+                            self.WND_CLASS_NAME,                          # 窗口类名
+                            "人是猫",                                     # 窗口标题（V7.1：统一标题）
+                            win32con.WS_OVERLAPPED | win32con.WS_CAPTION | win32con.WS_SYSMENU,
+                            x, y,                                        # 位置
+                            POPUP_WIDTH, POPUP_HEIGHT,                    # 大小
+                            0, 0,                                        # 无父窗口、无菜单
+                            win32api.GetModuleHandle(None),              # 实例句柄
+                            None                                         # 无创建参数
+                        )
+
+                        # 设置窗口图标（标题栏小图标 + Alt+Tab 大图标）
+                        icon = _system_icons.get(icon_type,
+                                _system_icons.get("info", 0))
+                        if icon:
+                            win32gui.SendMessage(hwnd, win32con.WM_SETICON, 0, icon)
+                            win32gui.SendMessage(hwnd, win32con.WM_SETICON, 1, icon)
+
+                        # 存储窗口数据（供 WM_PAINT 绘制时使用）
+                        _window_data[hwnd] = {"text": text, "icon": icon}
+
+                        # 显示窗口（不抢焦点）
+                        win32gui.ShowWindow(hwnd, win32con.SW_SHOWNOACTIVATE)
+
+                        # 设置 0.5 秒自动关闭定时器
+                        # V7.1：SetTimer → ctypes（pywin32 中 SetTimer 不存在）
+                        ctypes.windll.user32.SetTimer(hwnd, 1, POPUP_TIMEOUT_MS, None)
+
+                    except Exception as e:
+                        self.logger.error(f"创建窗口失败: {e}")
+
+            except _queue.Empty:
+                pass
+
+            # 处理消息泵（非阻塞）
+            try:
+                win32gui.PumpWaitingMessages()
+            except Exception:
+                pass
+
+            # 短暂休眠避免 CPU 空转
+            time.sleep(0.01)
+
+        # --- 清理：销毁所有活跃窗口 ---
+        for hwnd in list(_window_data.keys()):
+            try:
+                win32gui.DestroyWindow(hwnd)
+            except Exception:
+                pass
+        _window_data.clear()
+        self.logger.info("Win32PopupManager 工作线程已停止")
+
+
+# ============================================================
+# 第八部分：获取可用的 Windows WAV 文件列表
+# ============================================================
+
+def get_available_wav_files():
+    """
+    扫描 C:\\Windows\\Media 目录，返回所有 WAV 文件列表
+
+    思路：
+        1. 用 glob 扫描 *.wav
+        2. 过滤掉重复的闹钟和铃声（只保留第一个）
+        3. 返回文件名列表和文件名→路径的字典
+    """
+    wav_files = glob.glob(os.path.join(MEDIA_DIR, "*.wav"))
+
+    all_wavs = []
+    for path in sorted(wav_files):
+        filename = os.path.basename(path)
+        if filename.startswith("Alarm") and filename != "Alarm01.wav":
+            continue
+        if filename.startswith("Ring") and filename != "Ring01.wav":
+            continue
+        all_wavs.append(filename)
+
+    path_map = {name: os.path.join(MEDIA_DIR, name) for name in all_wavs}
+    return all_wavs, path_map
+
+
+# ============================================================
+# 第九部分：日志系统
+# ============================================================
+
+def setup_logger():
+    """设置日志系统，同时输出到文件和控制台"""
+    logger = logging.getLogger("player_v7_1_1")
+    logger.setLevel(logging.DEBUG)
+    logger.handlers.clear()
+
+    file_handler = logging.FileHandler(LOG_PATH, mode="w", encoding="utf-8")
+    file_handler.setLevel(logging.DEBUG)
+    file_handler.setFormatter(
+        logging.Formatter("%(asctime)s [%(levelname)s] %(message)s", datefmt="%H:%M:%S")
+    )
+    logger.addHandler(file_handler)
+
+    console_handler = logging.StreamHandler(sys.stdout)
+    console_handler.setLevel(logging.INFO)
+    console_handler.setFormatter(
+        logging.Formatter("%(asctime)s [%(levelname)s] %(message)s", datefmt="%H:%M:%S")
+    )
+    logger.addHandler(console_handler)
+    return logger
+
+
+# ============================================================
+# 第十部分：WAV 频率分析
+# ============================================================
+
+_wav_freq_cache = {}
+
+def analyze_wav_frequency(wav_path, logger):
+    """分析 WAV 文件的基频，返回频率（Hz）"""
+    if wav_path in _wav_freq_cache:
+        return _wav_freq_cache[wav_path]
+
+    try:
+        y, sr = librosa.load(wav_path, sr=44100, mono=True)
+        N = len(y)
+        if N == 0:
+            return 440.0
+
+        fft_result = np.fft.rfft(y)
+        freqs = np.fft.rfftfreq(N, d=1.0 / sr)
+        magnitude = np.abs(fft_result)
+
+        min_freq_idx = np.searchsorted(freqs, 50)
+        if min_freq_idx >= len(magnitude):
+            return 440.0
+
+        peak_idx = np.argmax(magnitude[min_freq_idx:]) + min_freq_idx
+        dominant_freq = freqs[peak_idx]
+        if dominant_freq <= 0:
+            dominant_freq = 440.0
+
+        _wav_freq_cache[wav_path] = dominant_freq
+        return dominant_freq
+    except Exception as e:
+        logger.error(f"频率分析失败 {wav_path}: {e}")
+        return 440.0
+
+def freq_to_midi(freq):
+    """频率转 MIDI 编号"""
+    if freq <= 0:
+        return 69.0
+    return 69.0 + 12.0 * math.log2(freq / 440.0)
+
+
+# ============================================================
+# 第十一部分：构建事件列表
+# ============================================================
+
+def build_events(midi_json_path, logger):
+    """读取 MIDI JSON，构建事件列表"""
+    with open(midi_json_path, "r", encoding="utf-8") as f:
+        data = json.load(f)
+
+    events = []
+    logger.info("开始分析 WAV 文件基频...")
+
+    for track in data.get("tracks", []):
+        if track["is_percussion"]:
+            for note in track["notes"]:
+                midi_note = note["midi_note"]
+                if midi_note in PERCUSSION_MAP:
+                    sound_file, display_name = PERCUSSION_MAP[midi_note]
+                    events.append({
+                        "start_time": note["start_time_sec"],
+                        "duration": max(note["duration_sec"], 0.1),
+                        "sound_file": os.path.join(MEDIA_DIR, sound_file),
+                        "pitch_shift": 0,
+                        "instrument": display_name,
+                        "note_name": note.get("percussion_name", ""),
+                        "frequency": note["frequency_hz"],
+                        "volume": min(note["velocity"] / 127.0, 1.0),
+                        "is_percussion": True,
+                    })
+        else:
+            inst_name = track["instrument_name"]
+            matched_key = None
+            for key in MELODIC_MAP:
+                if key.lower() in inst_name.lower():
+                    matched_key = key
+                    break
+            if matched_key is None:
+                logger.warning(f"未匹配的乐器: {inst_name}")
+                continue
+
+            sound_file, display_name = MELODIC_MAP[matched_key]
+            wav_path = os.path.join(MEDIA_DIR, sound_file)
+
+            wav_base_freq = analyze_wav_frequency(wav_path, logger)
+            wav_base_midi = freq_to_midi(wav_base_freq)
+            logger.info(f"{display_name} ({sound_file}): 基频={wav_base_freq:.1f}Hz, MIDI={wav_base_midi:.1f}")
+
+            for note in track["notes"]:
+                note_midi = note["midi_note"]
+                pitch_shift = note_midi - wav_base_midi
+
+                if abs(pitch_shift) > 24:
+                    logger.debug(f"极端变调: {display_name} {note.get('note_name', '?')} shift={pitch_shift:.1f}")
+
+                events.append({
+                    "start_time": note["start_time_sec"],
+                    "duration": max(note["duration_sec"], 0.1),
+                    "sound_file": wav_path,
+                    "pitch_shift": pitch_shift,
+                    "instrument": display_name,
+                    "note_name": note["note_name"],
+                    "frequency": note["frequency_hz"],
+                    "volume": min(note["velocity"] / 127.0, 1.0),
+                    "is_percussion": False,
+                })
+
+    events.sort(key=lambda e: e["start_time"])
+    logger.info(f"事件总数: {len(events)}")
+    if events:
+        logger.info(f"总时长: {events[-1]['start_time']:.1f} 秒")
+    return events
+
+
+# ============================================================
+# 第十二部分：声音引擎（升降调 + 预加载 + 主音量控制）
+# ============================================================
+
+class SoundEngine:
+    """
+    声音引擎类（v4 增强）
+
+    功能：
+        1. 加载 WAV 文件并应用升降调
+        2. 缓存已处理的 Sound 对象
+        3. master_volume 主音量倍率
+        4. 声音更换时清除旧缓存并重新预加载
+    """
+
+    def __init__(self, logger):
+        """初始化声音引擎"""
+        self.logger = logger
+        pygame.mixer.init(frequency=44100, size=-16, channels=2, buffer=512)
+        pygame.mixer.set_num_channels(64)
+        self._sound_cache = {}
+        self._audio_cache = {}
+        self.master_volume = MASTER_VOLUME
+        self.logger.info(f"声音引擎初始化完成 (64 声道, 主音量={self.master_volume})")
+
+    def _load_audio(self, wav_path):
+        """加载 WAV 原始音频数据（带缓存）"""
+        if wav_path in self._audio_cache:
+            return self._audio_cache[wav_path]
+        y, sr = librosa.load(wav_path, sr=44100, mono=True)
+        self._audio_cache[wav_path] = (y, sr)
+        return y, sr
+
+    def _get_sound(self, wav_path, pitch_shift):
+        """获取指定 WAV + 升降调的 Sound 对象（带缓存）"""
+        pitch_key = round(pitch_shift, 1)
+        cache_key = (wav_path, pitch_key)
+        if cache_key in self._sound_cache:
+            return self._sound_cache[cache_key]
+
+        y, sr = self._load_audio(wav_path)
+        if abs(pitch_shift) < 0.05:
+            y_shifted = y
+        else:
+            y_shifted = librosa.effects.pitch_shift(y, sr=sr, n_steps=pitch_shift)
+
+        y_stereo = np.column_stack((y_shifted, y_shifted))
+        y_int16 = (y_stereo * 32767).astype(np.int16)
+        y_int16 = np.ascontiguousarray(y_int16)
+        sound = pygame.sndarray.make_sound(y_int16)
+        self._sound_cache[cache_key] = sound
+        return sound
+
+    def preload(self, events):
+        """预加载所有事件需要的 Sound 对象"""
+        unique_combos = set()
+        for e in events:
+            pitch_key = round(e["pitch_shift"], 1)
+            unique_combos.add((e["sound_file"], pitch_key))
+
+        total = len(unique_combos)
+        self.logger.info(f"开始预加载 {total} 个声音组合...")
+        for i, (wav_path, pitch_shift) in enumerate(unique_combos):
+            self._get_sound(wav_path, pitch_shift)
+            if (i + 1) % 20 == 0 or i + 1 == total:
+                self.logger.info(f"预加载进度: {i + 1}/{total} ({(i + 1) * 100 // total}%)")
+        self.logger.info("预加载完成")
+
+    def play(self, event):
+        """播放一个事件的声音（应用主音量倍率）"""
+        sound = self._get_sound(event["sound_file"], event["pitch_shift"])
+        volume = max(0.0, min(event["volume"] * self.master_volume, 1.0))
+        sound.set_volume(volume)
+        sound.play()
+
+    def stop_all(self):
+        """停止所有声音"""
+        pygame.mixer.stop()
+
+    def clear_cache_for_wav(self, old_wav_path):
+        """清除指定 WAV 文件的所有缓存条目"""
+        keys_to_remove = [k for k in self._sound_cache if k[0] == old_wav_path]
+        for k in keys_to_remove:
+            del self._sound_cache[k]
+        if old_wav_path in self._audio_cache:
+            del self._audio_cache[old_wav_path]
+        self.logger.info(f"已清除 {len(keys_to_remove)} 个缓存条目: {os.path.basename(old_wav_path)}")
+
+    def preload_for_wav(self, events, wav_path, logger):
+        """为指定 WAV 文件重新预加载所有变调组合"""
+        unique_combos = set()
+        for e in events:
+            if e["sound_file"] == wav_path:
+                pitch_key = round(e["pitch_shift"], 1)
+                unique_combos.add((wav_path, pitch_key))
+
+        total = len(unique_combos)
+        logger.info(f"重新预加载 {os.path.basename(wav_path)}: {total} 个组合...")
+        for i, (wp, ps) in enumerate(unique_combos):
+            self._get_sound(wp, ps)
+            if (i + 1) % 10 == 0 or i + 1 == total:
+                logger.info(f"  进度: {i + 1}/{total}")
+        logger.info(f"重新预加载完成 ({total} 个组合)")
+
+    def set_master_volume(self, volume):
+        """设置主音量倍率 (0.0 ~ 1.0)"""
+        self.master_volume = max(0.0, min(volume, 1.0))
+        self.logger.info(f"主音量已设置为: {self.master_volume:.0%}")
+
+
+# ============================================================
+# 第十三部分：人声播放器
+# ============================================================
+
+class VocalsPlayer:
+    """人声播放器类（用 pydub 裁剪静音）"""
+
+    def __init__(self, logger):
+        self.logger = logger
+        self.sound = None
+        self.is_loaded = False
+        self.is_playing = False
+        self.trimmed_duration = 0.0
+        self.leading_silence_ms = 0
+        self.trailing_silence_ms = 0
+
+    def load(self, wav_path):
+        """加载 WAV 并自动裁剪静音"""
+        if not os.path.exists(wav_path):
+            self.logger.error(f"人声文件不存在: {wav_path}")
+            return False
+
+        try:
+            self.logger.info(f"正在加载人声文件: {wav_path}")
+            file_size_mb = os.path.getsize(wav_path) / (1024 * 1024)
+            self.logger.info(f"文件大小: {file_size_mb:.1f} MB")
+
+            audio = AudioSegment.from_wav(wav_path)
+            original_duration_ms = len(audio)
+            self.logger.info(f"原始时长: {original_duration_ms} ms ({original_duration_ms/1000:.2f} 秒)")
+
+            self.leading_silence_ms = detect_leading_silence(
+                audio, silence_threshold=SILENCE_THRESHOLD_DB, chunk_size=SILENCE_CHUNK_MS)
+            self.logger.info(f"前导静音: {self.leading_silence_ms} ms ({self.leading_silence_ms/1000:.3f} 秒)")
+
+            reversed_audio = audio.reverse()
+            self.trailing_silence_ms = detect_leading_silence(
+                reversed_audio, silence_threshold=SILENCE_THRESHOLD_DB, chunk_size=SILENCE_CHUNK_MS)
+            self.logger.info(f"尾部静音: {self.trailing_silence_ms} ms ({self.trailing_silence_ms/1000:.3f} 秒)")
+
+            trimmed = audio[self.leading_silence_ms : original_duration_ms - self.trailing_silence_ms]
+            self.trimmed_duration = len(trimmed) / 1000.0
+            self.logger.info(f"裁剪后时长: {len(trimmed)} ms ({self.trimmed_duration:.2f} 秒)")
+
+            trimmed.export(VOCALS_TRIMMED_PATH, format="wav")
+            self.logger.info(f"裁剪后文件已保存: {VOCALS_TRIMMED_PATH}")
+
+            if trimmed.sample_width == 2:
+                dtype = np.int16
+            elif trimmed.sample_width == 1:
+                dtype = np.uint8
+            elif trimmed.sample_width == 4:
+                dtype = np.int32
+            else:
+                self.logger.error(f"不支持的采样宽度: {trimmed.sample_width}")
+                return False
+
+            samples = np.frombuffer(trimmed.raw_data, dtype=dtype)
+            if trimmed.channels == 2:
+                samples = samples.reshape(-1, 2)
+            elif trimmed.channels == 1:
+                samples = np.column_stack((samples, samples))
+
+            samples = np.ascontiguousarray(samples)
+            self.sound = pygame.sndarray.make_sound(samples)
+            self.sound.set_volume(VOCALS_VOLUME)
+
+            self.is_loaded = True
+            self.logger.info("人声文件加载完成（已裁剪静音）")
+            return True
+
+        except Exception as e:
+            self.logger.error(f"人声文件加载失败: {e}")
+            import traceback
+            self.logger.error(traceback.format_exc())
+            return False
+
+    def play(self):
+        if not self.is_loaded or self.sound is None:
+            return
+        self.sound.play()
+        self.is_playing = True
+        self.logger.info("人声开始播放")
+
+    def stop(self):
+        if self.sound is not None:
+            self.sound.stop()
+        self.is_playing = False
+
+    def set_volume(self, volume):
+        if self.sound is not None:
+            self.sound.set_volume(max(0.0, min(volume, 1.0)))
+
+
+# ============================================================
+# 第十四部分：声音更换对话框（v4.1 修复版）
+# ============================================================
+
+class SoundReplaceDialog:
+    """
+    声音更换对话框（v4.1 修复版）
+
+    修复：
+        用 Listbox + 滚动条替代 Combobox（内嵌控件，不弹出独立窗口）
+
+    功能：
+        1. 列出所有乐器组（4 旋律 + 打击乐组）
+        2. 每个乐器旁有 Listbox 列表框，持久显示所有可选 WAV 文件
+        3. 点击列表项即可选择新的声音文件
+        4. 点击「应用」后清除旧缓存 → 重新分析 → 重新预加载
+    """
+
+    def __init__(self, parent, events, sound_engine, logger, wav_files, wav_path_map):
+        self.parent = parent
+        self.events = events
+        self.sound_engine = sound_engine
+        self.logger = logger
+        self.wav_files = wav_files
+        self.wav_path_map = wav_path_map
+
+        self.current_wav = {}
+        for e in events:
+            inst = e["instrument"]
+            if inst not in self.current_wav:
+                self.current_wav[inst] = os.path.basename(e["sound_file"])
+
+        self.dialog = tk.Toplevel(parent)
+        self.dialog.title("更换乐器声音")
+        self.dialog.geometry("750x750+300+50")
+        self.dialog.attributes("-topmost", True)
+
+        self.listboxes = {}
+        self.selection_labels = {}
+
+        self._create_ui()
+
+    def _create_ui(self):
+        """创建对话框界面"""
+        tk.Label(self.dialog, text="更换乐器声音", font=("Microsoft YaHei", 13, "bold")).pack(pady=10)
+        tk.Label(self.dialog, text="点击列表中的文件名选择新的声音（蓝色高亮 = 已选中）",
+                 font=("Microsoft YaHei", 9), fg="gray").pack(pady=2)
+
+        canvas_frame = tk.Frame(self.dialog)
+        canvas_frame.pack(fill="both", expand=True, padx=10, pady=5)
+
+        canvas = tk.Canvas(canvas_frame, highlightthickness=0)
+        scrollbar = tk.Scrollbar(canvas_frame, orient="vertical", command=canvas.yview)
+        scrollable_frame = tk.Frame(canvas)
+
+        scrollable_frame.bind("<Configure>",
+                              lambda e: canvas.configure(scrollregion=canvas.bbox("all")))
+        canvas.create_window((0, 0), window=scrollable_frame, anchor="nw")
+        canvas.configure(yscrollcommand=scrollbar.set)
+        canvas.pack(side="left", fill="both", expand=True)
+        scrollbar.pack(side="right", fill="y")
+
+        instruments = sorted(self.current_wav.keys())
+        for inst in instruments:
+            inst_frame = tk.LabelFrame(scrollable_frame, text=inst,
+                                       font=("Microsoft YaHei", 10, "bold"),
+                                       padx=5, pady=5)
+            inst_frame.pack(fill="x", padx=5, pady=6)
+
+            current = self.current_wav[inst]
+            sel_label = tk.Label(inst_frame, text=f"当前选择: {current}",
+                                 font=("Consolas", 9), fg="blue", anchor="w")
+            sel_label.pack(fill="x", pady=2)
+            self.selection_labels[inst] = sel_label
+
+            list_frame = tk.Frame(inst_frame)
+            list_frame.pack(fill="x")
+
+            listbox = tk.Listbox(
+                list_frame,
+                height=4,
+                font=("Consolas", 8),
+                selectmode="single",
+                activestyle="dotbox",
+                exportselection=False,
+            )
+
+            list_scrollbar = tk.Scrollbar(list_frame, orient="vertical", command=listbox.yview)
+            listbox.configure(yscrollcommand=list_scrollbar.set)
+
+            listbox.pack(side="left", fill="both", expand=True)
+            list_scrollbar.pack(side="right", fill="y")
+
+            for wav_name in self.wav_files:
+                listbox.insert("end", wav_name)
+
+            if current in self.wav_files:
+                idx = self.wav_files.index(current)
+                listbox.selection_set(idx)
+                listbox.see(idx)
+
+            listbox.bind("<<ListboxSelect>>",
+                         lambda e, inst=inst, lb=listbox: self._on_select(inst, lb))
+
+            self.listboxes[inst] = listbox
+
+        btn_frame = tk.Frame(self.dialog)
+        btn_frame.pack(pady=10)
+        tk.Button(btn_frame, text="应用更换", command=self._apply,
+                  font=("Microsoft YaHei", 10), bg="#c8e6c9", width=12).pack(side="left", padx=5)
+        tk.Button(btn_frame, text="关闭", command=self.dialog.destroy,
+                  font=("Microsoft YaHei", 10), width=10).pack(side="left", padx=5)
+
+    def _on_select(self, inst, listbox):
+        selection = listbox.curselection()
+        if selection:
+            wav_name = listbox.get(selection[0])
+            self.selection_labels[inst].config(text=f"当前选择: {wav_name}")
+
+    def _apply(self):
+        """应用声音更换"""
+        self.logger.info("=== 开始更换乐器声音 ===")
+
+        for inst, listbox in self.listboxes.items():
+            selection = listbox.curselection()
+            if not selection:
+                continue
+
+            new_wav_name = listbox.get(selection[0])
+            old_wav_name = self.current_wav[inst]
+
+            if new_wav_name == old_wav_name:
+                continue
+
+            old_wav_path = os.path.join(MEDIA_DIR, old_wav_name)
+            new_wav_path = os.path.join(MEDIA_DIR, new_wav_name)
+
+            self.logger.info(f"更换 {inst}: {old_wav_name} → {new_wav_name}")
+
+            self.sound_engine.clear_cache_for_wav(old_wav_path)
+
+            is_melodic = any(
+                e["instrument"] == inst and not e["is_percussion"]
+                for e in self.events
+            )
+
+            if is_melodic:
+                new_base_freq = analyze_wav_frequency(new_wav_path, self.logger)
+                new_base_midi = freq_to_midi(new_base_freq)
+                self.logger.info(f"  新基频: {new_base_freq:.1f} Hz, MIDI={new_base_midi:.1f}")
+
+                for e in self.events:
+                    if e["instrument"] == inst:
+                        e["sound_file"] = new_wav_path
+                        note_midi = freq_to_midi(e["frequency"])
+                        e["pitch_shift"] = note_midi - new_base_midi
+            else:
+                for e in self.events:
+                    if e["instrument"] == inst:
+                        e["sound_file"] = new_wav_path
+
+            self.sound_engine.preload_for_wav(self.events, new_wav_path, self.logger)
+            self.current_wav[inst] = new_wav_name
+
+        self.logger.info("=== 声音更换完成 ===")
+        self.dialog.destroy()
+
+
+# ============================================================
+# 第十五部分：音量调节面板
+# ============================================================
+
+class VolumeControlDialog:
+    """
+    音量调节面板
+
+    功能：
+        1. 两个滑块：乐器总音量 + 人声音量
+        2. 实时调节，不中断播放
+    """
+
+    def __init__(self, parent, sound_engine, vocals_player, logger):
+        self.parent = parent
+        self.sound_engine = sound_engine
+        self.vocals_player = vocals_player
+        self.logger = logger
+
+        self.dialog = tk.Toplevel(parent)
+        self.dialog.title("音量调节")
+        self.dialog.geometry("350x200+600+200")
+        self.dialog.attributes("-topmost", True)
+
+        self._create_ui()
+
+    def _create_ui(self):
+        tk.Label(self.dialog, text="音量调节", font=("Microsoft YaHei", 13, "bold")).pack(pady=10)
+
+        inst_frame = tk.Frame(self.dialog)
+        inst_frame.pack(fill="x", padx=20, pady=5)
+        tk.Label(inst_frame, text="乐器总音量", font=("Microsoft YaHei", 10)).pack(anchor="w")
+
+        self.inst_value_label = tk.Label(inst_frame, text=f"{int(self.sound_engine.master_volume * 100)}%",
+                                         font=("Microsoft YaHei", 9), fg="gray")
+        self.inst_value_label.pack(anchor="e")
+
+        self.inst_scale = ttk.Scale(inst_frame, from_=0, to=100,
+                                    value=int(self.sound_engine.master_volume * 100),
+                                    command=self._on_inst_change, length=300)
+        self.inst_scale.pack(fill="x", pady=2)
+
+        voc_frame = tk.Frame(self.dialog)
+        voc_frame.pack(fill="x", padx=20, pady=5)
+        tk.Label(voc_frame, text="人声音量", font=("Microsoft YaHei", 10)).pack(anchor="w")
+
+        current_voc_vol = VOCALS_VOLUME
+        if self.vocals_player is not None and self.vocals_player.sound is not None:
+            current_voc_vol = self.vocals_player.sound.get_volume()
+
+        self.voc_value_label = tk.Label(voc_frame, text=f"{int(current_voc_vol * 100)}%",
+                                         font=("Microsoft YaHei", 9), fg="gray")
+        self.voc_value_label.pack(anchor="e")
+
+        self.voc_scale = ttk.Scale(voc_frame, from_=0, to=100,
+                                   value=int(current_voc_vol * 100),
+                                   command=self._on_voc_change, length=300)
+        self.voc_scale.pack(fill="x", pady=2)
+
+        tk.Button(self.dialog, text="关闭", command=self.dialog.destroy,
+                  font=("Microsoft YaHei", 10), width=10).pack(pady=10)
+
+    def _on_inst_change(self, value):
+        vol = float(value) / 100.0
+        self.sound_engine.set_master_volume(vol)
+        self.inst_value_label.config(text=f"{int(vol * 100)}%")
+
+    def _on_voc_change(self, value):
+        vol = float(value) / 100.0
+        if self.vocals_player is not None:
+            self.vocals_player.set_volume(vol)
+        self.voc_value_label.config(text=f"{int(vol * 100)}%")
+
+
+# ============================================================
+# 第十六部分：播放器（V7.0：使用 Win32PopupManager）
+# ============================================================
+
+class Player:
+    """
+    播放器类（V7.0）
+
+    V7.0 改动：
+        1. 用 Win32PopupManager 替代 PopupManager
+        2. 所有事件（旋律 + 打击乐）都创建原生 Windows 弹窗
+        3. 弹窗标题和图标根据声音文件自动匹配
+        4. 旋律乐器使用集块定位系统
+        5. 打击乐在屏幕底部随机出现
+    """
+
+    def __init__(self, events, logger, vocals_player=None):
+        """初始化播放器"""
+        self.events = events
+        self.event_index = 0
+        self.start_time = 0.0
+        self.logger = logger
+        self.vocals_player = vocals_player
+
+        if events:
+            self.total_time = events[-1]["start_time"] + 2.0
+        else:
+            self.total_time = 0.0
+
+        self.recent_events = []
+
+        # 创建声音引擎
+        self.sound_engine = SoundEngine(logger)
+
+        # 获取可用 WAV 文件列表
+        self.wav_files, self.wav_path_map = get_available_wav_files()
+        logger.info(f"可用 WAV 文件: {len(self.wav_files)} 个")
+
+        # V7.0：创建原生弹窗管理器（替代 tkinter PopupManager）
+        self.popup_manager = Win32PopupManager(logger)
+
+        # 创建主窗口（tkinter 控制面板）
+        self.root = tk.Tk()
+        self.root.title("人是猫 - 弹窗音乐演奏器 v7.1.1")
+        self.root.geometry("560x620+450+500")
+        self.root.minsize(500, 500)
+
+        tk.Label(self.root, text="弹窗音乐演奏器 v7.1.1（音高映射 + 乐器分区错开）",
+                font=("Microsoft YaHei", 14, "bold")).pack(pady=(10, 2))
+
+        self.vocals_label = tk.Label(self.root, text="人声: 待加载",
+                                     font=("Microsoft YaHei", 9), fg="gray")
+        self.vocals_label.pack(pady=2)
+
+        # 状态显示
+        status_frame = tk.Frame(self.root)
+        status_frame.pack(fill="both", expand=True, padx=15, pady=5)
+        tk.Label(status_frame, text="当前正在演奏的乐器（最近 1.5 秒）",
+                font=("Microsoft YaHei", 10, "bold")).pack(anchor="w")
+
+        text_frame = tk.Frame(status_frame)
+        text_frame.pack(fill="both", expand=True)
+        self.status_text = tk.Text(text_frame, height=12, width=60,
+                                   font=("Consolas", 9), bg="#1e1e1e", fg="#d4d4d4",
+                                   insertontime=0, wrap="word")
+        status_scrollbar = tk.Scrollbar(text_frame, command=self.status_text.yview)
+        self.status_text.configure(yscrollcommand=status_scrollbar.set)
+        self.status_text.pack(side="left", fill="both", expand=True)
+        status_scrollbar.pack(side="right", fill="y")
+        self.status_text.configure(state="disabled")
+
+        # 进度条
+        progress_outer = tk.Frame(self.root, bg="#e0e0e0", height=16)
+        progress_outer.pack(fill="x", padx=30, pady=2)
+        self.progress_bar = tk.Frame(progress_outer, bg="#4B3FE3", width=0, height=16)
+        self.progress_bar.pack(side="left", fill="y")
+
+        self.time_label = tk.Label(self.root, text="0.0 / 0.0 秒",
+                                   font=("Microsoft YaHei", 9), fg="gray")
+        self.time_label.pack(pady=2)
+
+        # 按钮区
+        btn_frame = tk.Frame(self.root)
+        btn_frame.pack(pady=8)
+        tk.Button(btn_frame, text="停止", command=self._stop,
+                  font=("Microsoft YaHei", 10), bg="#ffcccc", width=10).pack(side="left", padx=5)
+        tk.Button(btn_frame, text="更换声音", command=self._open_sound_replace,
+                  font=("Microsoft YaHei", 10), bg="#c8e6c9", width=12).pack(side="left", padx=5)
+        tk.Button(btn_frame, text="音量调节", command=self._open_volume_control,
+                  font=("Microsoft YaHei", 10), bg="#bbdefb", width=12).pack(side="left", padx=5)
+
+        self.is_playing = False
+        self.vocals_started = False
+
+    def run(self):
+        """启动播放器"""
+        # V7.0：启动原生弹窗管理器工作线程
+        self.popup_manager.start()
+
+        self._set_status("正在预加载声音，请稍候...")
+        self.root.update()
+        self.sound_engine.preload(self.events)
+
+        if self.vocals_player is not None:
+            self.vocals_label.config(text="人声: 正在加载并裁剪静音...")
+            self.root.update()
+            success = self.vocals_player.load(VOCALS_PATH)
+            if success:
+                self.vocals_label.config(text="人声: 已就绪（已裁剪静音）", fg="green")
+            else:
+                self.vocals_label.config(text="人声: 加载失败", fg="red")
+        else:
+            self.vocals_label.config(text="人声: 未启用", fg="gray")
+
+        self._set_status("准备播放...")
+        self.root.update()
+
+        self.start_time = time.time()
+        self.event_index = 0
+        self.is_playing = True
+        self.vocals_started = False
+        self.logger.info("========== 播放开始 ==========")
+
+        self.root.after(10, self._tick)
+        self.root.after(STATUS_REFRESH_MS, self._update_status_display)
+        self.root.mainloop()
+
+    def _open_sound_replace(self):
+        """打开声音更换对话框"""
+        self.logger.info("打开声音更换对话框")
+        SoundReplaceDialog(self.root, self.events, self.sound_engine, self.logger,
+                           self.wav_files, self.wav_path_map)
+
+    def _open_volume_control(self):
+        """打开音量调节面板"""
+        self.logger.info("打开音量调节面板")
+        VolumeControlDialog(self.root, self.sound_engine, self.vocals_player, self.logger)
+
+    def _tick(self):
+        """定时检查并触发到期的事件"""
+        if not self.is_playing:
+            return
+
+        current_time = time.time() - self.start_time
+
+        while (self.event_index < len(self.events) and
+               self.events[self.event_index]["start_time"] <= current_time):
+            event = self.events[self.event_index]
+
+            # 播放声音
+            self.sound_engine.play(event)
+
+            # 记录最近事件
+            self.recent_events.append({
+                "time": current_time,
+                "instrument": event["instrument"],
+                "note": event["note_name"],
+                "freq": event["frequency"],
+                "shift": event["pitch_shift"],
+            })
+
+            # 第一个事件触发时开始播放人声
+            if not self.vocals_started:
+                if self.vocals_player is not None and self.vocals_player.is_loaded:
+                    self.vocals_player.play()
+                self.vocals_started = True
+                self.logger.info(f"第一个事件触发，人声已开始播放 (t={current_time:.2f}s)")
+
+            if self.event_index < 5 or self.event_index % 100 == 0:
+                self.logger.debug(f"事件 #{self.event_index}: {event['instrument']} | "
+                                   f"{event['note_name']} | {event['frequency']:.1f}Hz | "
+                                   f"shift={event['pitch_shift']:+.1f} | t={current_time:.2f}s")
+
+            # V7.0：所有事件都创建原生 Windows 弹窗
+            # 根据声音文件名获取对应的窗口类型（图标 + 标题）
+            sound_file_name = os.path.basename(event["sound_file"])
+            icon_type, window_title = SOUND_WINDOW_MAP.get(
+                sound_file_name, ("info", "消息"))
+
+            popup_text = (f"乐器：{event['instrument']}\n"
+                          f"音符：{event['note_name']}\n"
+                          f"频率：{event['frequency']:.1f} Hz\n"
+                          f"变调：{event['pitch_shift']:+.1f} 半音")
+
+            self.popup_manager.create_popup(
+                text=popup_text,
+                title=window_title,
+                icon_type=icon_type,
+                instrument_name=event["instrument"],
+                is_percussion=event["is_percussion"],
+                frequency=event["frequency"],  # V7.1.1：传入频率用于音高映射
+            )
+
+            self.event_index += 1
+
+        # 更新进度条
+        if self.total_time > 0:
+            progress = min(current_time / self.total_time, 1.0)
+            self.progress_bar.config(width=int(progress * 500))
+        self.time_label.config(text=f"{current_time:.1f} / {self.total_time:.1f} 秒")
+
+        if self.event_index >= len(self.events) and current_time > self.total_time:
+            self._finish()
+            return
+
+        self.root.after(10, self._tick)
+
+    def _update_status_display(self):
+        """刷新状态显示区域"""
+        if not self.is_playing:
+            return
+
+        current_time = time.time() - self.start_time
+        self.recent_events = [e for e in self.recent_events
+                              if current_time - e["time"] < STATUS_WINDOW_SECONDS]
+
+        active_instruments = set(e["instrument"] for e in self.recent_events)
+
+        lines = []
+        lines.append("=" * 52)
+        lines.append(f"  时间: {current_time:.1f}s / {self.total_time:.1f}s")
+        lines.append(f"  同时活跃乐器: {len(active_instruments)} 种")
+        lines.append(f"  最近 {STATUS_WINDOW_SECONDS}s 内事件: {len(self.recent_events)} 个")
+        lines.append(f"  主音量: {int(self.sound_engine.master_volume * 100)}%")
+        lines.append(f"  活跃弹窗: {len(_window_data)} 个")
+        lines.append("=" * 52)
+
+        latest_by_instrument = {}
+        for e in self.recent_events:
+            inst = e["instrument"]
+            if inst not in latest_by_instrument or e["time"] > latest_by_instrument[inst]["time"]:
+                latest_by_instrument[inst] = e
+
+        for inst in sorted(latest_by_instrument.keys()):
+            e = latest_by_instrument[inst]
+            lines.append(f"  {inst:8s} | {e['note']:8s} | "
+                         f"{e['freq']:7.1f}Hz | shift={e['shift']:+6.1f}")
+
+        if not self.recent_events:
+            lines.append("  (当前无活跃乐器)")
+
+        lines.append("-" * 52)
+        for e in self.recent_events[-5:]:
+            lines.append(f"  [{e['time']:.2f}s] {e['instrument']:8s} | "
+                         f"{e['note']:8s} | {e['freq']:7.1f}Hz")
+
+        self.status_text.configure(state="normal")
+        self.status_text.delete("1.0", "end")
+        self.status_text.insert("1.0", "\n".join(lines))
+        self.status_text.configure(state="disabled")
+
+        self.root.after(STATUS_REFRESH_MS, self._update_status_display)
+
+    def _set_status(self, text):
+        """显示临时消息"""
+        self.status_text.configure(state="normal")
+        self.status_text.delete("1.0", "end")
+        self.status_text.insert("1.0", text)
+        self.status_text.configure(state="disabled")
+
+    def _stop(self):
+        """手动停止"""
+        self.is_playing = False
+        self.sound_engine.stop_all()
+        if self.vocals_player is not None:
+            self.vocals_player.stop()
+        self.popup_manager.stop()
+        self._set_status("已停止")
+        self.logger.info("用户手动停止播放")
+        self.root.after(1000, self.root.quit)
+
+    def _finish(self):
+        """播放结束"""
+        self.is_playing = False
+        self.sound_engine.stop_all()
+        if self.vocals_player is not None:
+            self.vocals_player.stop()
+        self.popup_manager.stop()
+        self._set_status("播放完毕！")
+        self.progress_bar.config(width=500)
+        self.logger.info("========== 播放结束 ==========")
+        self.root.after(3000, self.root.quit)
+
+
+# ============================================================
+# 第十七部分：主程序入口
+# ============================================================
+
+def main():
+    """主程序入口"""
+    logger = setup_logger()
+    logger.info("=" * 50)
+    logger.info("  《人是猫》弹窗音乐演奏器 v7.1.1")
+    logger.info("  音高映射 + 乐器分区错开 + 格子阵打击乐 + 系统声音 + 人声")
+    logger.info("=" * 50)
+
+    events = build_events(MIDI_JSON_PATH, logger)
+    if not events:
+        logger.error("没有找到任何事件！")
+        return
+
+    vocals_player = VocalsPlayer(logger)
+    player = Player(events, logger, vocals_player)
+    player.run()
+    logger.info("程序退出")
+
+
+if __name__ == "__main__":
+    main()

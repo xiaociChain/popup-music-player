@@ -1,0 +1,422 @@
+{
+  "说明": "去重后的 Windows 声音列表（闹钟和铃声各只保留 1 个）",
+  "总数": 52,
+  "sounds": [
+    {
+      "file": "Windows Background.wav",
+      "path": "C:\\Windows\\Media\\Windows Background.wav",
+      "category": "系统事件",
+      "description": "默认响声/星号/感叹号",
+      "icon_type": "info",
+      "assign_instrument": ""
+    },
+    {
+      "file": "Windows Balloon.wav",
+      "path": "C:\\Windows\\Media\\Windows Balloon.wav",
+      "category": "系统事件",
+      "description": "气球提示",
+      "icon_type": "info",
+      "assign_instrument": ""
+    },
+    {
+      "file": "Windows Battery Critical.wav",
+      "path": "C:\\Windows\\Media\\Windows Battery Critical.wav",
+      "category": "系统事件",
+      "description": "电池严重短缺警报",
+      "icon_type": "error",
+      "assign_instrument": ""
+    },
+    {
+      "file": "Windows Battery Low.wav",
+      "path": "C:\\Windows\\Media\\Windows Battery Low.wav",
+      "category": "系统事件",
+      "description": "电池不足警报",
+      "icon_type": "warning",
+      "assign_instrument": ""
+    },
+    {
+      "file": "Windows Critical Stop.wav",
+      "path": "C:\\Windows\\Media\\Windows Critical Stop.wav",
+      "category": "系统事件",
+      "description": "关键性停止（错误）",
+      "icon_type": "error",
+      "assign_instrument": ""
+    },
+    {
+      "file": "Windows Default.wav",
+      "path": "C:\\Windows\\Media\\Windows Default.wav",
+      "category": "系统事件",
+      "description": "默认响声（备用）",
+      "icon_type": "none",
+      "assign_instrument": ""
+    },
+    {
+      "file": "Windows Ding.wav",
+      "path": "C:\\Windows\\Media\\Windows Ding.wav",
+      "category": "系统事件",
+      "description": "提示音",
+      "icon_type": "info",
+      "assign_instrument": ""
+    },
+    {
+      "file": "Windows Error.wav",
+      "path": "C:\\Windows\\Media\\Windows Error.wav",
+      "category": "系统事件",
+      "description": "程序出错",
+      "icon_type": "error",
+      "assign_instrument": ""
+    },
+    {
+      "file": "Windows Exclamation.wav",
+      "path": "C:\\Windows\\Media\\Windows Exclamation.wav",
+      "category": "系统事件",
+      "description": "感叹号（警告）",
+      "icon_type": "warning",
+      "assign_instrument": ""
+    },
+    {
+      "file": "Windows Feed Discovered.wav",
+      "path": "C:\\Windows\\Media\\Windows Feed Discovered.wav",
+      "category": "系统事件",
+      "description": "已发现源",
+      "icon_type": "info",
+      "assign_instrument": ""
+    },
+    {
+      "file": "Windows Foreground.wav",
+      "path": "C:\\Windows\\Media\\Windows Foreground.wav",
+      "category": "系统事件",
+      "description": "前台切换",
+      "icon_type": "info",
+      "assign_instrument": ""
+    },
+    {
+      "file": "Windows Hardware Fail.wav",
+      "path": "C:\\Windows\\Media\\Windows Hardware Fail.wav",
+      "category": "系统事件",
+      "description": "设备未能连接",
+      "icon_type": "error",
+      "assign_instrument": ""
+    },
+    {
+      "file": "Windows Hardware Insert.wav",
+      "path": "C:\\Windows\\Media\\Windows Hardware Insert.wav",
+      "category": "系统事件",
+      "description": "设备连接（USB 插入）",
+      "icon_type": "info",
+      "assign_instrument": ""
+    },
+    {
+      "file": "Windows Hardware Remove.wav",
+      "path": "C:\\Windows\\Media\\Windows Hardware Remove.wav",
+      "category": "系统事件",
+      "description": "设备断开（USB 拔出）",
+      "icon_type": "info",
+      "assign_instrument": ""
+    },
+    {
+      "file": "Windows Information Bar.wav",
+      "path": "C:\\Windows\\Media\\Windows Information Bar.wav",
+      "category": "系统事件",
+      "description": "通知栏",
+      "icon_type": "info",
+      "assign_instrument": ""
+    },
+    {
+      "file": "Windows Logoff Sound.wav",
+      "path": "C:\\Windows\\Media\\Windows Logoff Sound.wav",
+      "category": "系统事件",
+      "description": "Windows 注销",
+      "icon_type": "info",
+      "assign_instrument": ""
+    },
+    {
+      "file": "Windows Logon.wav",
+      "path": "C:\\Windows\\Media\\Windows Logon.wav",
+      "category": "系统事件",
+      "description": "Windows 登录",
+      "icon_type": "info",
+      "assign_instrument": ""
+    },
+    {
+      "file": "Windows Menu Command.wav",
+      "path": "C:\\Windows\\Media\\Windows Menu Command.wav",
+      "category": "系统事件",
+      "description": "菜单命令",
+      "icon_type": "info",
+      "assign_instrument": ""
+    },
+    {
+      "file": "Windows Message Nudge.wav",
+      "path": "C:\\Windows\\Media\\Windows Message Nudge.wav",
+      "category": "系统事件",
+      "description": "消息闪屏振动",
+      "icon_type": "info",
+      "assign_instrument": ""
+    },
+    {
+      "file": "Windows Minimize.wav",
+      "path": "C:\\Windows\\Media\\Windows Minimize.wav",
+      "category": "系统事件",
+      "description": "最小化",
+      "icon_type": "info",
+      "assign_instrument": ""
+    },
+    {
+      "file": "Windows Navigation Start.wav",
+      "path": "C:\\Windows\\Media\\Windows Navigation Start.wav",
+      "category": "系统事件",
+      "description": "启动导航",
+      "icon_type": "info",
+      "assign_instrument": ""
+    },
+    {
+      "file": "Windows Notify Calendar.wav",
+      "path": "C:\\Windows\\Media\\Windows Notify Calendar.wav",
+      "category": "系统事件",
+      "description": "日历提醒",
+      "icon_type": "info",
+      "assign_instrument": ""
+    },
+    {
+      "file": "Windows Notify Email.wav",
+      "path": "C:\\Windows\\Media\\Windows Notify Email.wav",
+      "category": "系统事件",
+      "description": "新邮件通知",
+      "icon_type": "info",
+      "assign_instrument": ""
+    },
+    {
+      "file": "Windows Notify Messaging.wav",
+      "path": "C:\\Windows\\Media\\Windows Notify Messaging.wav",
+      "category": "系统事件",
+      "description": "即时消息通知",
+      "icon_type": "info",
+      "assign_instrument": ""
+    },
+    {
+      "file": "Windows Notify System Generic.wav",
+      "path": "C:\\Windows\\Media\\Windows Notify System Generic.wav",
+      "category": "系统事件",
+      "description": "系统通知",
+      "icon_type": "info",
+      "assign_instrument": ""
+    },
+    {
+      "file": "Windows Notify.wav",
+      "path": "C:\\Windows\\Media\\Windows Notify.wav",
+      "category": "系统事件",
+      "description": "通知（备用）",
+      "icon_type": "info",
+      "assign_instrument": ""
+    },
+    {
+      "file": "Windows Pop-up Blocked.wav",
+      "path": "C:\\Windows\\Media\\Windows Pop-up Blocked.wav",
+      "category": "系统事件",
+      "description": "阻止弹出窗口",
+      "icon_type": "warning",
+      "assign_instrument": ""
+    },
+    {
+      "file": "Windows Print complete.wav",
+      "path": "C:\\Windows\\Media\\Windows Print complete.wav",
+      "category": "系统事件",
+      "description": "打印结束",
+      "icon_type": "info",
+      "assign_instrument": ""
+    },
+    {
+      "file": "Windows Proximity Connection.wav",
+      "path": "C:\\Windows\\Media\\Windows Proximity Connection.wav",
+      "category": "系统事件",
+      "description": "NFC 连接",
+      "icon_type": "info",
+      "assign_instrument": ""
+    },
+    {
+      "file": "Windows Proximity Notification.wav",
+      "path": "C:\\Windows\\Media\\Windows Proximity Notification.wav",
+      "category": "系统事件",
+      "description": "NFC 完成",
+      "icon_type": "info",
+      "assign_instrument": ""
+    },
+    {
+      "file": "Windows Recycle.wav",
+      "path": "C:\\Windows\\Media\\Windows Recycle.wav",
+      "category": "系统事件",
+      "description": "清空回收站",
+      "icon_type": "info",
+      "assign_instrument": ""
+    },
+    {
+      "file": "Windows Restore.wav",
+      "path": "C:\\Windows\\Media\\Windows Restore.wav",
+      "category": "系统事件",
+      "description": "窗口还原",
+      "icon_type": "info",
+      "assign_instrument": ""
+    },
+    {
+      "file": "Windows Ringin.wav",
+      "path": "C:\\Windows\\Media\\Windows Ringin.wav",
+      "category": "系统事件",
+      "description": "来电铃声",
+      "icon_type": "info",
+      "assign_instrument": ""
+    },
+    {
+      "file": "Windows Ringout.wav",
+      "path": "C:\\Windows\\Media\\Windows Ringout.wav",
+      "category": "系统事件",
+      "description": "挂断铃声",
+      "icon_type": "info",
+      "assign_instrument": ""
+    },
+    {
+      "file": "Windows Shutdown.wav",
+      "path": "C:\\Windows\\Media\\Windows Shutdown.wav",
+      "category": "系统事件",
+      "description": "Windows 关机",
+      "icon_type": "error",
+      "assign_instrument": ""
+    },
+    {
+      "file": "Windows Startup.wav",
+      "path": "C:\\Windows\\Media\\Windows Startup.wav",
+      "category": "系统事件",
+      "description": "Windows 启动",
+      "icon_type": "info",
+      "assign_instrument": ""
+    },
+    {
+      "file": "Windows Unlock.wav",
+      "path": "C:\\Windows\\Media\\Windows Unlock.wav",
+      "category": "系统事件",
+      "description": "Windows 解锁",
+      "icon_type": "info",
+      "assign_instrument": ""
+    },
+    {
+      "file": "Windows User Account Control.wav",
+      "path": "C:\\Windows\\Media\\Windows User Account Control.wav",
+      "category": "系统事件",
+      "description": "用户账户控制 UAC",
+      "icon_type": "warning",
+      "assign_instrument": ""
+    },
+    {
+      "file": "Alarm01.wav",
+      "path": "C:\\Windows\\Media\\Alarm01.wav",
+      "category": "闹钟",
+      "description": "警报声",
+      "icon_type": "warning",
+      "assign_instrument": ""
+    },
+    {
+      "file": "Ring01.wav",
+      "path": "C:\\Windows\\Media\\Ring01.wav",
+      "category": "来电铃声",
+      "description": "来电通知",
+      "icon_type": "info",
+      "assign_instrument": ""
+    },
+    {
+      "file": "Speech Disambiguation.wav",
+      "path": "C:\\Windows\\Media\\Speech Disambiguation.wav",
+      "category": "语音助手",
+      "description": "消除歧义面板",
+      "icon_type": "info",
+      "assign_instrument": ""
+    },
+    {
+      "file": "Speech Misrecognition.wav",
+      "path": "C:\\Windows\\Media\\Speech Misrecognition.wav",
+      "category": "语音助手",
+      "description": "误识别",
+      "icon_type": "warning",
+      "assign_instrument": ""
+    },
+    {
+      "file": "Speech Off.wav",
+      "path": "C:\\Windows\\Media\\Speech Off.wav",
+      "category": "语音助手",
+      "description": "语音助手关闭",
+      "icon_type": "info",
+      "assign_instrument": ""
+    },
+    {
+      "file": "Speech On.wav",
+      "path": "C:\\Windows\\Media\\Speech On.wav",
+      "category": "语音助手",
+      "description": "语音助手启用",
+      "icon_type": "info",
+      "assign_instrument": ""
+    },
+    {
+      "file": "Speech Sleep.wav",
+      "path": "C:\\Windows\\Media\\Speech Sleep.wav",
+      "category": "语音助手",
+      "description": "语音助手睡眠",
+      "icon_type": "info",
+      "assign_instrument": ""
+    },
+    {
+      "file": "chimes.wav",
+      "path": "C:\\Windows\\Media\\chimes.wav",
+      "category": "经典声音",
+      "description": "风铃声",
+      "icon_type": "info",
+      "assign_instrument": ""
+    },
+    {
+      "file": "chord.wav",
+      "path": "C:\\Windows\\Media\\chord.wav",
+      "category": "经典声音",
+      "description": "和弦",
+      "icon_type": "info",
+      "assign_instrument": ""
+    },
+    {
+      "file": "ding.wav",
+      "path": "C:\\Windows\\Media\\ding.wav",
+      "category": "经典声音",
+      "description": "叮声",
+      "icon_type": "info",
+      "assign_instrument": ""
+    },
+    {
+      "file": "notify.wav",
+      "path": "C:\\Windows\\Media\\notify.wav",
+      "category": "经典声音",
+      "description": "通知音",
+      "icon_type": "info",
+      "assign_instrument": ""
+    },
+    {
+      "file": "recycle.wav",
+      "path": "C:\\Windows\\Media\\recycle.wav",
+      "category": "经典声音",
+      "description": "回收站音效",
+      "icon_type": "info",
+      "assign_instrument": ""
+    },
+    {
+      "file": "ringout.wav",
+      "path": "C:\\Windows\\Media\\ringout.wav",
+      "category": "经典声音",
+      "description": "挂断音",
+      "icon_type": "info",
+      "assign_instrument": ""
+    },
+    {
+      "file": "tada.wav",
+      "path": "C:\\Windows\\Media\\tada.wav",
+      "category": "经典声音",
+      "description": "Tada 音效",
+      "icon_type": "info",
+      "assign_instrument": ""
+    }
+  ]
+}

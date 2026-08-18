@@ -1,0 +1,899 @@
+{
+  "说明": "Windows 系统声音映射表 - 请在 assign_instrument 字段填写你想分配的乐器名称",
+  "提示": "共 70 个声音文件可用，每个文件可分配给一个或多个乐器/音轨",
+  "media_directory": "C:\\Windows\\Media",
+  "total_sounds": 70,
+  "sounds": [
+    {
+      "file_name": "Alarm01.wav",
+      "file_path": "C:\\Windows\\Media\\Alarm01.wav",
+      "file_size_bytes": 491516,
+      "file_size_kb": 480.0,
+      "category": "闹钟",
+      "event_ids": [
+        "Notification.Looping.Alarm"
+      ],
+      "description": "警报 1",
+      "assign_instrument": "",
+      "assign_track_index": null
+    },
+    {
+      "file_name": "Alarm02.wav",
+      "file_path": "C:\\Windows\\Media\\Alarm02.wav",
+      "file_size_bytes": 331108,
+      "file_size_kb": 323.3,
+      "category": "闹钟",
+      "event_ids": [
+        "Notification.Looping.Alarm2"
+      ],
+      "description": "警报 2",
+      "assign_instrument": "",
+      "assign_track_index": null
+    },
+    {
+      "file_name": "Alarm03.wav",
+      "file_path": "C:\\Windows\\Media\\Alarm03.wav",
+      "file_size_bytes": 355588,
+      "file_size_kb": 347.3,
+      "category": "闹钟",
+      "event_ids": [
+        "Notification.Looping.Alarm3"
+      ],
+      "description": "警报 3",
+      "assign_instrument": "",
+      "assign_track_index": null
+    },
+    {
+      "file_name": "Alarm04.wav",
+      "file_path": "C:\\Windows\\Media\\Alarm04.wav",
+      "file_size_bytes": 409152,
+      "file_size_kb": 399.6,
+      "category": "闹钟",
+      "event_ids": [
+        "Notification.Looping.Alarm4"
+      ],
+      "description": "警报 4",
+      "assign_instrument": "",
+      "assign_track_index": null
+    },
+    {
+      "file_name": "Alarm05.wav",
+      "file_path": "C:\\Windows\\Media\\Alarm05.wav",
+      "file_size_bytes": 728396,
+      "file_size_kb": 711.3,
+      "category": "闹钟",
+      "event_ids": [
+        "Notification.Looping.Alarm5"
+      ],
+      "description": "警报 5",
+      "assign_instrument": "",
+      "assign_track_index": null
+    },
+    {
+      "file_name": "Alarm06.wav",
+      "file_path": "C:\\Windows\\Media\\Alarm06.wav",
+      "file_size_bytes": 600252,
+      "file_size_kb": 586.2,
+      "category": "闹钟",
+      "event_ids": [
+        "Notification.Looping.Alarm6"
+      ],
+      "description": "警报 6",
+      "assign_instrument": "",
+      "assign_track_index": null
+    },
+    {
+      "file_name": "Alarm07.wav",
+      "file_path": "C:\\Windows\\Media\\Alarm07.wav",
+      "file_size_bytes": 560944,
+      "file_size_kb": 547.8,
+      "category": "闹钟",
+      "event_ids": [
+        "Notification.Looping.Alarm7"
+      ],
+      "description": "警报 7",
+      "assign_instrument": "",
+      "assign_track_index": null
+    },
+    {
+      "file_name": "Alarm08.wav",
+      "file_path": "C:\\Windows\\Media\\Alarm08.wav",
+      "file_size_bytes": 505788,
+      "file_size_kb": 493.9,
+      "category": "闹钟",
+      "event_ids": [
+        "Notification.Looping.Alarm8"
+      ],
+      "description": "警报 8",
+      "assign_instrument": "",
+      "assign_track_index": null
+    },
+    {
+      "file_name": "Alarm09.wav",
+      "file_path": "C:\\Windows\\Media\\Alarm09.wav",
+      "file_size_bytes": 483904,
+      "file_size_kb": 472.6,
+      "category": "闹钟",
+      "event_ids": [
+        "Notification.Looping.Alarm9"
+      ],
+      "description": "警报 9",
+      "assign_instrument": "",
+      "assign_track_index": null
+    },
+    {
+      "file_name": "Alarm10.wav",
+      "file_path": "C:\\Windows\\Media\\Alarm10.wav",
+      "file_size_bytes": 335564,
+      "file_size_kb": 327.7,
+      "category": "闹钟",
+      "event_ids": [
+        "Notification.Looping.Alarm10"
+      ],
+      "description": "警报 10",
+      "assign_instrument": "",
+      "assign_track_index": null
+    },
+    {
+      "file_name": "Ring01.wav",
+      "file_path": "C:\\Windows\\Media\\Ring01.wav",
+      "file_size_bytes": 498420,
+      "file_size_kb": 486.7,
+      "category": "来电铃声",
+      "event_ids": [
+        "Notification.Looping.Call"
+      ],
+      "description": "来电通知 1",
+      "assign_instrument": "",
+      "assign_track_index": null
+    },
+    {
+      "file_name": "Ring02.wav",
+      "file_path": "C:\\Windows\\Media\\Ring02.wav",
+      "file_size_bytes": 314468,
+      "file_size_kb": 307.1,
+      "category": "来电铃声",
+      "event_ids": [
+        "Notification.Looping.Call2"
+      ],
+      "description": "来电通知 2",
+      "assign_instrument": "",
+      "assign_track_index": null
+    },
+    {
+      "file_name": "Ring03.wav",
+      "file_path": "C:\\Windows\\Media\\Ring03.wav",
+      "file_size_bytes": 826944,
+      "file_size_kb": 807.6,
+      "category": "来电铃声",
+      "event_ids": [
+        "Notification.Looping.Call3"
+      ],
+      "description": "来电通知 3",
+      "assign_instrument": "",
+      "assign_track_index": null
+    },
+    {
+      "file_name": "Ring04.wav",
+      "file_path": "C:\\Windows\\Media\\Ring04.wav",
+      "file_size_bytes": 698740,
+      "file_size_kb": 682.4,
+      "category": "来电铃声",
+      "event_ids": [
+        "Notification.Looping.Call4"
+      ],
+      "description": "来电通知 4",
+      "assign_instrument": "",
+      "assign_track_index": null
+    },
+    {
+      "file_name": "Ring05.wav",
+      "file_path": "C:\\Windows\\Media\\Ring05.wav",
+      "file_size_bytes": 1132740,
+      "file_size_kb": 1106.2,
+      "category": "来电铃声",
+      "event_ids": [
+        "Notification.Looping.Call5"
+      ],
+      "description": "来电通知 5",
+      "assign_instrument": "",
+      "assign_track_index": null
+    },
+    {
+      "file_name": "Ring06.wav",
+      "file_path": "C:\\Windows\\Media\\Ring06.wav",
+      "file_size_bytes": 305876,
+      "file_size_kb": 298.7,
+      "category": "来电铃声",
+      "event_ids": [
+        "Notification.Looping.Call6"
+      ],
+      "description": "来电通知 6",
+      "assign_instrument": "",
+      "assign_track_index": null
+    },
+    {
+      "file_name": "Ring07.wav",
+      "file_path": "C:\\Windows\\Media\\Ring07.wav",
+      "file_size_bytes": 493948,
+      "file_size_kb": 482.4,
+      "category": "来电铃声",
+      "event_ids": [
+        "Notification.Looping.Call7"
+      ],
+      "description": "来电通知 7",
+      "assign_instrument": "",
+      "assign_track_index": null
+    },
+    {
+      "file_name": "Ring08.wav",
+      "file_path": "C:\\Windows\\Media\\Ring08.wav",
+      "file_size_bytes": 995772,
+      "file_size_kb": 972.4,
+      "category": "来电铃声",
+      "event_ids": [
+        "Notification.Looping.Call8"
+      ],
+      "description": "来电通知 8",
+      "assign_instrument": "",
+      "assign_track_index": null
+    },
+    {
+      "file_name": "Ring09.wav",
+      "file_path": "C:\\Windows\\Media\\Ring09.wav",
+      "file_size_bytes": 869328,
+      "file_size_kb": 849.0,
+      "category": "来电铃声",
+      "event_ids": [
+        "Notification.Looping.Call9"
+      ],
+      "description": "来电通知 9",
+      "assign_instrument": "",
+      "assign_track_index": null
+    },
+    {
+      "file_name": "Ring10.wav",
+      "file_path": "C:\\Windows\\Media\\Ring10.wav",
+      "file_size_bytes": 701708,
+      "file_size_kb": 685.3,
+      "category": "来电铃声",
+      "event_ids": [
+        "Notification.Looping.Call10"
+      ],
+      "description": "来电通知 10",
+      "assign_instrument": "",
+      "assign_track_index": null
+    },
+    {
+      "file_name": "Speech Disambiguation.wav",
+      "file_path": "C:\\Windows\\Media\\Speech Disambiguation.wav",
+      "file_size_bytes": 153644,
+      "file_size_kb": 150.0,
+      "category": "语音助手",
+      "event_ids": [
+        "PanelSound"
+      ],
+      "description": "消除歧义面板",
+      "assign_instrument": "",
+      "assign_track_index": null
+    },
+    {
+      "file_name": "Speech Misrecognition.wav",
+      "file_path": "C:\\Windows\\Media\\Speech Misrecognition.wav",
+      "file_size_bytes": 71212,
+      "file_size_kb": 69.5,
+      "category": "语音助手",
+      "event_ids": [
+        "MisrecoSound"
+      ],
+      "description": "误识别",
+      "assign_instrument": "",
+      "assign_track_index": null
+    },
+    {
+      "file_name": "Speech Off.wav",
+      "file_path": "C:\\Windows\\Media\\Speech Off.wav",
+      "file_size_bytes": 188460,
+      "file_size_kb": 184.0,
+      "category": "语音助手",
+      "event_ids": [
+        "HubOffSound"
+      ],
+      "description": "语音助手关闭",
+      "assign_instrument": "",
+      "assign_track_index": null
+    },
+    {
+      "file_name": "Speech On.wav",
+      "file_path": "C:\\Windows\\Media\\Speech On.wav",
+      "file_size_bytes": 147500,
+      "file_size_kb": 144.0,
+      "category": "语音助手",
+      "event_ids": [
+        "HubOnSound"
+      ],
+      "description": "语音助手启用",
+      "assign_instrument": "",
+      "assign_track_index": null
+    },
+    {
+      "file_name": "Speech Sleep.wav",
+      "file_path": "C:\\Windows\\Media\\Speech Sleep.wav",
+      "file_size_bytes": 128812,
+      "file_size_kb": 125.8,
+      "category": "语音助手",
+      "event_ids": [
+        "HubSleepSound"
+      ],
+      "description": "语音助手睡眠",
+      "assign_instrument": "",
+      "assign_track_index": null
+    },
+    {
+      "file_name": "Windows Background.wav",
+      "file_path": "C:\\Windows\\Media\\Windows Background.wav",
+      "file_size_bytes": 213624,
+      "file_size_kb": 208.6,
+      "category": "系统事件",
+      "event_ids": [
+        ".Default",
+        "SystemAsterisk",
+        "SystemExclamation",
+        "SystemNotification"
+      ],
+      "description": "默认响声/星号/感叹号/系统通知",
+      "assign_instrument": "",
+      "assign_track_index": null
+    },
+    {
+      "file_name": "Windows Balloon.wav",
+      "file_path": "C:\\Windows\\Media\\Windows Balloon.wav",
+      "file_size_bytes": 178220,
+      "file_size_kb": 174.0,
+      "category": "系统事件",
+      "event_ids": [],
+      "description": "气球提示（已弃用）",
+      "assign_instrument": "",
+      "assign_track_index": null
+    },
+    {
+      "file_name": "Windows Battery Critical.wav",
+      "file_path": "C:\\Windows\\Media\\Windows Battery Critical.wav",
+      "file_size_bytes": 214828,
+      "file_size_kb": 209.8,
+      "category": "系统事件",
+      "event_ids": [
+        "CriticalBatteryAlarm"
+      ],
+      "description": "电池严重短缺警报",
+      "assign_instrument": "",
+      "assign_track_index": null
+    },
+    {
+      "file_name": "Windows Battery Low.wav",
+      "file_path": "C:\\Windows\\Media\\Windows Battery Low.wav",
+      "file_size_bytes": 179500,
+      "file_size_kb": 175.3,
+      "category": "系统事件",
+      "event_ids": [
+        "LowBatteryAlarm"
+      ],
+      "description": "电池不足警报",
+      "assign_instrument": "",
+      "assign_track_index": null
+    },
+    {
+      "file_name": "Windows Critical Stop.wav",
+      "file_path": "C:\\Windows\\Media\\Windows Critical Stop.wav",
+      "file_size_bytes": 159276,
+      "file_size_kb": 155.5,
+      "category": "系统事件",
+      "event_ids": [
+        "SystemHand"
+      ],
+      "description": "关键性停止（错误）",
+      "assign_instrument": "",
+      "assign_track_index": null
+    },
+    {
+      "file_name": "Windows Default.wav",
+      "file_path": "C:\\Windows\\Media\\Windows Default.wav",
+      "file_size_bytes": 72620,
+      "file_size_kb": 70.9,
+      "category": "系统事件",
+      "event_ids": [
+        ".Default"
+      ],
+      "description": "默认响声（备用）",
+      "assign_instrument": "",
+      "assign_track_index": null
+    },
+    {
+      "file_name": "Windows Ding.wav",
+      "file_path": "C:\\Windows\\Media\\Windows Ding.wav",
+      "file_size_bytes": 191788,
+      "file_size_kb": 187.3,
+      "category": "系统事件",
+      "event_ids": [],
+      "description": "提示音",
+      "assign_instrument": "",
+      "assign_track_index": null
+    },
+    {
+      "file_name": "Windows Error.wav",
+      "file_path": "C:\\Windows\\Media\\Windows Error.wav",
+      "file_size_bytes": 171564,
+      "file_size_kb": 167.5,
+      "category": "系统事件",
+      "event_ids": [
+        "AppGPFault"
+      ],
+      "description": "程序出错",
+      "assign_instrument": "",
+      "assign_track_index": null
+    },
+    {
+      "file_name": "Windows Exclamation.wav",
+      "file_path": "C:\\Windows\\Media\\Windows Exclamation.wav",
+      "file_size_bytes": 240284,
+      "file_size_kb": 234.7,
+      "category": "系统事件",
+      "event_ids": [
+        "SystemExclamation"
+      ],
+      "description": "感叹号（警告）",
+      "assign_instrument": "",
+      "assign_track_index": null
+    },
+    {
+      "file_name": "Windows Feed Discovered.wav",
+      "file_path": "C:\\Windows\\Media\\Windows Feed Discovered.wav",
+      "file_size_bytes": 19884,
+      "file_size_kb": 19.4,
+      "category": "系统事件",
+      "event_ids": [
+        "FeedDiscovered"
+      ],
+      "description": "已发现源",
+      "assign_instrument": "",
+      "assign_track_index": null
+    },
+    {
+      "file_name": "Windows Foreground.wav",
+      "file_path": "C:\\Windows\\Media\\Windows Foreground.wav",
+      "file_size_bytes": 190348,
+      "file_size_kb": 185.9,
+      "category": "系统事件",
+      "event_ids": [
+        "SystemForeground"
+      ],
+      "description": "前台切换",
+      "assign_instrument": "",
+      "assign_track_index": null
+    },
+    {
+      "file_name": "Windows Hardware Fail.wav",
+      "file_path": "C:\\Windows\\Media\\Windows Hardware Fail.wav",
+      "file_size_bytes": 133692,
+      "file_size_kb": 130.6,
+      "category": "系统事件",
+      "event_ids": [
+        "DeviceFail"
+      ],
+      "description": "设备未能连接",
+      "assign_instrument": "",
+      "assign_track_index": null
+    },
+    {
+      "file_name": "Windows Hardware Insert.wav",
+      "file_path": "C:\\Windows\\Media\\Windows Hardware Insert.wav",
+      "file_size_bytes": 148264,
+      "file_size_kb": 144.8,
+      "category": "系统事件",
+      "event_ids": [
+        "DeviceConnect"
+      ],
+      "description": "设备连接（USB插入等）",
+      "assign_instrument": "",
+      "assign_track_index": null
+    },
+    {
+      "file_name": "Windows Hardware Remove.wav",
+      "file_path": "C:\\Windows\\Media\\Windows Hardware Remove.wav",
+      "file_size_bytes": 105876,
+      "file_size_kb": 103.4,
+      "category": "系统事件",
+      "event_ids": [
+        "DeviceDisconnect"
+      ],
+      "description": "设备中断连接（USB拔出等）",
+      "assign_instrument": "",
+      "assign_track_index": null
+    },
+    {
+      "file_name": "Windows Information Bar.wav",
+      "file_path": "C:\\Windows\\Media\\Windows Information Bar.wav",
+      "file_size_bytes": 23308,
+      "file_size_kb": 22.8,
+      "category": "系统事件",
+      "event_ids": [
+        "SecurityBand"
+      ],
+      "description": "通知栏",
+      "assign_instrument": "",
+      "assign_track_index": null
+    },
+    {
+      "file_name": "Windows Logoff Sound.wav",
+      "file_path": "C:\\Windows\\Media\\Windows Logoff Sound.wav",
+      "file_size_bytes": 190388,
+      "file_size_kb": 185.9,
+      "category": "系统事件",
+      "event_ids": [
+        "WindowsLogoff"
+      ],
+      "description": "Windows 注销",
+      "assign_instrument": "",
+      "assign_track_index": null
+    },
+    {
+      "file_name": "Windows Logon.wav",
+      "file_path": "C:\\Windows\\Media\\Windows Logon.wav",
+      "file_size_bytes": 384496,
+      "file_size_kb": 375.5,
+      "category": "系统事件",
+      "event_ids": [
+        "WindowsLogon"
+      ],
+      "description": "Windows 登录",
+      "assign_instrument": "",
+      "assign_track_index": null
+    },
+    {
+      "file_name": "Windows Menu Command.wav",
+      "file_path": "C:\\Windows\\Media\\Windows Menu Command.wav",
+      "file_size_bytes": 26124,
+      "file_size_kb": 25.5,
+      "category": "系统事件",
+      "event_ids": [
+        "MenuCommand"
+      ],
+      "description": "菜单命令",
+      "assign_instrument": "",
+      "assign_track_index": null
+    },
+    {
+      "file_name": "Windows Message Nudge.wav",
+      "file_path": "C:\\Windows\\Media\\Windows Message Nudge.wav",
+      "file_size_bytes": 188432,
+      "file_size_kb": 184.0,
+      "category": "系统事件",
+      "event_ids": [
+        "MessageNudge"
+      ],
+      "description": "消息闪屏振动",
+      "assign_instrument": "",
+      "assign_track_index": null
+    },
+    {
+      "file_name": "Windows Minimize.wav",
+      "file_path": "C:\\Windows\\Media\\Windows Minimize.wav",
+      "file_size_bytes": 129580,
+      "file_size_kb": 126.5,
+      "category": "系统事件",
+      "event_ids": [
+        "Minimize"
+      ],
+      "description": "最小化",
+      "assign_instrument": "",
+      "assign_track_index": null
+    },
+    {
+      "file_name": "Windows Navigation Start.wav",
+      "file_path": "C:\\Windows\\Media\\Windows Navigation Start.wav",
+      "file_size_bytes": 11340,
+      "file_size_kb": 11.1,
+      "category": "系统事件",
+      "event_ids": [
+        "Navigating"
+      ],
+      "description": "启动导航",
+      "assign_instrument": "",
+      "assign_track_index": null
+    },
+    {
+      "file_name": "Windows Notify Calendar.wav",
+      "file_path": "C:\\Windows\\Media\\Windows Notify Calendar.wav",
+      "file_size_bytes": 216472,
+      "file_size_kb": 211.4,
+      "category": "系统事件",
+      "event_ids": [
+        "Notification.Reminder"
+      ],
+      "description": "日历提醒",
+      "assign_instrument": "",
+      "assign_track_index": null
+    },
+    {
+      "file_name": "Windows Notify Email.wav",
+      "file_path": "C:\\Windows\\Media\\Windows Notify Email.wav",
+      "file_size_bytes": 161876,
+      "file_size_kb": 158.1,
+      "category": "系统事件",
+      "event_ids": [
+        "MailBeep",
+        "Notification.Mail",
+        "FaxBeep"
+      ],
+      "description": "新邮件/新传真通知",
+      "assign_instrument": "",
+      "assign_track_index": null
+    },
+    {
+      "file_name": "Windows Notify Messaging.wav",
+      "file_path": "C:\\Windows\\Media\\Windows Notify Messaging.wav",
+      "file_size_bytes": 171424,
+      "file_size_kb": 167.4,
+      "category": "系统事件",
+      "event_ids": [
+        "Notification.IM",
+        "Notification.SMS"
+      ],
+      "description": "即时消息/新短信通知",
+      "assign_instrument": "",
+      "assign_track_index": null
+    },
+    {
+      "file_name": "Windows Notify System Generic.wav",
+      "file_path": "C:\\Windows\\Media\\Windows Notify System Generic.wav",
+      "file_size_bytes": 193940,
+      "file_size_kb": 189.4,
+      "category": "系统事件",
+      "event_ids": [
+        "Notification.Default"
+      ],
+      "description": "系统通知",
+      "assign_instrument": "",
+      "assign_track_index": null
+    },
+    {
+      "file_name": "Windows Notify.wav",
+      "file_path": "C:\\Windows\\Media\\Windows Notify.wav",
+      "file_size_bytes": 227372,
+      "file_size_kb": 222.0,
+      "category": "系统事件",
+      "event_ids": [],
+      "description": "通知（备用）",
+      "assign_instrument": "",
+      "assign_track_index": null
+    },
+    {
+      "file_name": "Windows Pop-up Blocked.wav",
+      "file_path": "C:\\Windows\\Media\\Windows Pop-up Blocked.wav",
+      "file_size_bytes": 85548,
+      "file_size_kb": 83.5,
+      "category": "系统事件",
+      "event_ids": [
+        "BlockedPopup"
+      ],
+      "description": "阻止的弹出窗口",
+      "assign_instrument": "",
+      "assign_track_index": null
+    },
+    {
+      "file_name": "Windows Print complete.wav",
+      "file_path": "C:\\Windows\\Media\\Windows Print complete.wav",
+      "file_size_bytes": 353836,
+      "file_size_kb": 345.5,
+      "category": "系统事件",
+      "event_ids": [
+        "PrintComplete"
+      ],
+      "description": "打印结束",
+      "assign_instrument": "",
+      "assign_track_index": null
+    },
+    {
+      "file_name": "Windows Proximity Connection.wav",
+      "file_path": "C:\\Windows\\Media\\Windows Proximity Connection.wav",
+      "file_size_bytes": 352060,
+      "file_size_kb": 343.8,
+      "category": "系统事件",
+      "event_ids": [
+        "ProximityConnection"
+      ],
+      "description": "NFP 连接",
+      "assign_instrument": "",
+      "assign_track_index": null
+    },
+    {
+      "file_name": "Windows Proximity Notification.wav",
+      "file_path": "C:\\Windows\\Media\\Windows Proximity Notification.wav",
+      "file_size_bytes": 143740,
+      "file_size_kb": 140.4,
+      "category": "系统事件",
+      "event_ids": [
+        "Notification.Proximity"
+      ],
+      "description": "NFP 完成",
+      "assign_instrument": "",
+      "assign_track_index": null
+    },
+    {
+      "file_name": "Windows Recycle.wav",
+      "file_path": "C:\\Windows\\Media\\Windows Recycle.wav",
+      "file_size_bytes": 95404,
+      "file_size_kb": 93.2,
+      "category": "系统事件",
+      "event_ids": [
+        "EmptyRecycleBin"
+      ],
+      "description": "清空回收站",
+      "assign_instrument": "",
+      "assign_track_index": null
+    },
+    {
+      "file_name": "Windows Restore.wav",
+      "file_path": "C:\\Windows\\Media\\Windows Restore.wav",
+      "file_size_bytes": 154924,
+      "file_size_kb": 151.3,
+      "category": "系统事件",
+      "event_ids": [
+        "RestoreDown",
+        "RestoreUp"
+      ],
+      "description": "向下/向上还原",
+      "assign_instrument": "",
+      "assign_track_index": null
+    },
+    {
+      "file_name": "Windows Ringin.wav",
+      "file_path": "C:\\Windows\\Media\\Windows Ringin.wav",
+      "file_size_bytes": 198956,
+      "file_size_kb": 194.3,
+      "category": "系统事件",
+      "event_ids": [],
+      "description": "来电铃声",
+      "assign_instrument": "",
+      "assign_track_index": null
+    },
+    {
+      "file_name": "Windows Ringout.wav",
+      "file_path": "C:\\Windows\\Media\\Windows Ringout.wav",
+      "file_size_bytes": 22070,
+      "file_size_kb": 21.6,
+      "category": "系统事件",
+      "event_ids": [],
+      "description": "挂断铃声",
+      "assign_instrument": "",
+      "assign_track_index": null
+    },
+    {
+      "file_name": "Windows Shutdown.wav",
+      "file_path": "C:\\Windows\\Media\\Windows Shutdown.wav",
+      "file_size_bytes": 169444,
+      "file_size_kb": 165.5,
+      "category": "系统事件",
+      "event_ids": [
+        "SystemExit"
+      ],
+      "description": "Windows 关机",
+      "assign_instrument": "",
+      "assign_track_index": null
+    },
+    {
+      "file_name": "Windows Startup.wav",
+      "file_path": "C:\\Windows\\Media\\Windows Startup.wav",
+      "file_size_bytes": 38380,
+      "file_size_kb": 37.5,
+      "category": "系统事件",
+      "event_ids": [],
+      "description": "Windows 启动",
+      "assign_instrument": "",
+      "assign_track_index": null
+    },
+    {
+      "file_name": "Windows Unlock.wav",
+      "file_path": "C:\\Windows\\Media\\Windows Unlock.wav",
+      "file_size_bytes": 241708,
+      "file_size_kb": 236.0,
+      "category": "系统事件",
+      "event_ids": [
+        "WindowsUnlock"
+      ],
+      "description": "Windows 解锁",
+      "assign_instrument": "",
+      "assign_track_index": null
+    },
+    {
+      "file_name": "Windows User Account Control.wav",
+      "file_path": "C:\\Windows\\Media\\Windows User Account Control.wav",
+      "file_size_bytes": 188740,
+      "file_size_kb": 184.3,
+      "category": "系统事件",
+      "event_ids": [
+        "WindowsUAC"
+      ],
+      "description": "用户账户控制（UAC）",
+      "assign_instrument": "",
+      "assign_track_index": null
+    },
+    {
+      "file_name": "chimes.wav",
+      "file_path": "C:\\Windows\\Media\\chimes.wav",
+      "file_size_bytes": 216364,
+      "file_size_kb": 211.3,
+      "category": "经典声音",
+      "event_ids": [],
+      "description": "经典风铃声",
+      "assign_instrument": "",
+      "assign_track_index": null
+    },
+    {
+      "file_name": "chord.wav",
+      "file_path": "C:\\Windows\\Media\\chord.wav",
+      "file_size_bytes": 113964,
+      "file_size_kb": 111.3,
+      "category": "经典声音",
+      "event_ids": [],
+      "description": "经典和弦",
+      "assign_instrument": "",
+      "assign_track_index": null
+    },
+    {
+      "file_name": "ding.wav",
+      "file_path": "C:\\Windows\\Media\\ding.wav",
+      "file_size_bytes": 70060,
+      "file_size_kb": 68.4,
+      "category": "经典声音",
+      "event_ids": [],
+      "description": "经典叮声",
+      "assign_instrument": "",
+      "assign_track_index": null
+    },
+    {
+      "file_name": "notify.wav",
+      "file_path": "C:\\Windows\\Media\\notify.wav",
+      "file_size_bytes": 228396,
+      "file_size_kb": 223.0,
+      "category": "经典声音",
+      "event_ids": [],
+      "description": "通知音",
+      "assign_instrument": "",
+      "assign_track_index": null
+    },
+    {
+      "file_name": "recycle.wav",
+      "file_path": "C:\\Windows\\Media\\recycle.wav",
+      "file_size_bytes": 111788,
+      "file_size_kb": 109.2,
+      "category": "经典声音",
+      "event_ids": [],
+      "description": "回收站音效",
+      "assign_instrument": "",
+      "assign_track_index": null
+    },
+    {
+      "file_name": "ringout.wav",
+      "file_path": "C:\\Windows\\Media\\ringout.wav",
+      "file_size_bytes": 88236,
+      "file_size_kb": 86.2,
+      "category": "经典声音",
+      "event_ids": [],
+      "description": "挂断音",
+      "assign_instrument": "",
+      "assign_track_index": null
+    },
+    {
+      "file_name": "tada.wav",
+      "file_path": "C:\\Windows\\Media\\tada.wav",
+      "file_size_bytes": 285228,
+      "file_size_kb": 278.5,
+      "category": "经典声音",
+      "event_ids": [],
+      "description": "经典 Tada 音效",
+      "assign_instrument": "",
+      "assign_track_index": null
+    }
+  ]
+}

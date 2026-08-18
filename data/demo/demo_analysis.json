@@ -1,0 +1,1020 @@
+{
+  "file_info": {
+    "file_name": "demo.mid",
+    "file_path": "F:\\tranffg\\data\\demo\\demo.mid",
+    "midi_type": 1,
+    "ticks_per_beat": 96,
+    "tempo_bpm": 120.0,
+    "total_time_seconds": 13.75
+  },
+  "tracks": [
+    {
+      "track_index": 1,
+      "track_name": "Music Box",
+      "instrument_id": 10,
+      "instrument_name": "Music Box",
+      "is_percussion": false,
+      "channel": 0,
+      "note_count": 39,
+      "note_range": {
+        "min_note": "C5",
+        "max_note": "A5",
+        "min_frequency_hz": 523.25,
+        "max_frequency_hz": 880.0
+      },
+      "notes": [
+        {
+          "start_time_sec": 0.25,
+          "duration_sec": 0.25,
+          "midi_note": 72,
+          "note_name": "C5",
+          "frequency_hz": 523.25,
+          "velocity": 80,
+          "channel": 0,
+          "percussion_name": null
+        },
+        {
+          "start_time_sec": 0.5,
+          "duration_sec": 0.25,
+          "midi_note": 76,
+          "note_name": "E5",
+          "frequency_hz": 659.26,
+          "velocity": 84,
+          "channel": 0,
+          "percussion_name": null
+        },
+        {
+          "start_time_sec": 0.75,
+          "duration_sec": 0.25,
+          "midi_note": 74,
+          "note_name": "D5",
+          "frequency_hz": 587.33,
+          "velocity": 109,
+          "channel": 0,
+          "percussion_name": null
+        },
+        {
+          "start_time_sec": 1.0,
+          "duration_sec": 0.25,
+          "midi_note": 76,
+          "note_name": "E5",
+          "frequency_hz": 659.26,
+          "velocity": 86,
+          "channel": 0,
+          "percussion_name": null
+        },
+        {
+          "start_time_sec": 1.25,
+          "duration_sec": 0.25,
+          "midi_note": 74,
+          "note_name": "D5",
+          "frequency_hz": 587.33,
+          "velocity": 85,
+          "channel": 0,
+          "percussion_name": null
+        },
+        {
+          "start_time_sec": 1.5,
+          "duration_sec": 0.5,
+          "midi_note": 79,
+          "note_name": "G5",
+          "frequency_hz": 783.99,
+          "velocity": 91,
+          "channel": 0,
+          "percussion_name": null
+        },
+        {
+          "start_time_sec": 2.0,
+          "duration_sec": 0.25,
+          "midi_note": 81,
+          "note_name": "A5",
+          "frequency_hz": 880.0,
+          "velocity": 84,
+          "channel": 0,
+          "percussion_name": null
+        },
+        {
+          "start_time_sec": 2.25,
+          "duration_sec": 0.5,
+          "midi_note": 79,
+          "note_name": "G5",
+          "frequency_hz": 783.99,
+          "velocity": 81,
+          "channel": 0,
+          "percussion_name": null
+        },
+        {
+          "start_time_sec": 2.75,
+          "duration_sec": 0.25,
+          "midi_note": 81,
+          "note_name": "A5",
+          "frequency_hz": 880.0,
+          "velocity": 90,
+          "channel": 0,
+          "percussion_name": null
+        },
+        {
+          "start_time_sec": 3.0,
+          "duration_sec": 0.25,
+          "midi_note": 79,
+          "note_name": "G5",
+          "frequency_hz": 783.99,
+          "velocity": 81,
+          "channel": 0,
+          "percussion_name": null
+        },
+        {
+          "start_time_sec": 3.25,
+          "duration_sec": 0.25,
+          "midi_note": 81,
+          "note_name": "A5",
+          "frequency_hz": 880.0,
+          "velocity": 90,
+          "channel": 0,
+          "percussion_name": null
+        },
+        {
+          "start_time_sec": 3.5,
+          "duration_sec": 0.25,
+          "midi_note": 81,
+          "note_name": "A5",
+          "frequency_hz": 880.0,
+          "velocity": 97,
+          "channel": 0,
+          "percussion_name": null
+        },
+        {
+          "start_time_sec": 3.75,
+          "duration_sec": 0.25,
+          "midi_note": 79,
+          "note_name": "G5",
+          "frequency_hz": 783.99,
+          "velocity": 99,
+          "channel": 0,
+          "percussion_name": null
+        },
+        {
+          "start_time_sec": 4.0,
+          "duration_sec": 0.25,
+          "midi_note": 81,
+          "note_name": "A5",
+          "frequency_hz": 880.0,
+          "velocity": 98,
+          "channel": 0,
+          "percussion_name": null
+        },
+        {
+          "start_time_sec": 4.25,
+          "duration_sec": 0.25,
+          "midi_note": 79,
+          "note_name": "G5",
+          "frequency_hz": 783.99,
+          "velocity": 87,
+          "channel": 0,
+          "percussion_name": null
+        },
+        {
+          "start_time_sec": 4.75,
+          "duration_sec": 0.5,
+          "midi_note": 76,
+          "note_name": "E5",
+          "frequency_hz": 659.26,
+          "velocity": 105,
+          "channel": 0,
+          "percussion_name": null
+        },
+        {
+          "start_time_sec": 5.25,
+          "duration_sec": 0.25,
+          "midi_note": 72,
+          "note_name": "C5",
+          "frequency_hz": 523.25,
+          "velocity": 98,
+          "channel": 0,
+          "percussion_name": null
+        },
+        {
+          "start_time_sec": 5.5,
+          "duration_sec": 0.25,
+          "midi_note": 74,
+          "note_name": "D5",
+          "frequency_hz": 587.33,
+          "velocity": 103,
+          "channel": 0,
+          "percussion_name": null
+        },
+        {
+          "start_time_sec": 5.75,
+          "duration_sec": 0.25,
+          "midi_note": 76,
+          "note_name": "E5",
+          "frequency_hz": 659.26,
+          "velocity": 86,
+          "channel": 0,
+          "percussion_name": null
+        },
+        {
+          "start_time_sec": 6.0,
+          "duration_sec": 0.25,
+          "midi_note": 79,
+          "note_name": "G5",
+          "frequency_hz": 783.99,
+          "velocity": 91,
+          "channel": 0,
+          "percussion_name": null
+        },
+        {
+          "start_time_sec": 6.25,
+          "duration_sec": 0.25,
+          "midi_note": 74,
+          "note_name": "D5",
+          "frequency_hz": 587.33,
+          "velocity": 99,
+          "channel": 0,
+          "percussion_name": null
+        },
+        {
+          "start_time_sec": 6.5,
+          "duration_sec": 0.25,
+          "midi_note": 79,
+          "note_name": "G5",
+          "frequency_hz": 783.99,
+          "velocity": 92,
+          "channel": 0,
+          "percussion_name": null
+        },
+        {
+          "start_time_sec": 6.75,
+          "duration_sec": 0.25,
+          "midi_note": 76,
+          "note_name": "E5",
+          "frequency_hz": 659.26,
+          "velocity": 96,
+          "channel": 0,
+          "percussion_name": null
+        },
+        {
+          "start_time_sec": 7.25,
+          "duration_sec": 0.5,
+          "midi_note": 81,
+          "note_name": "A5",
+          "frequency_hz": 880.0,
+          "velocity": 90,
+          "channel": 0,
+          "percussion_name": null
+        },
+        {
+          "start_time_sec": 7.75,
+          "duration_sec": 0.25,
+          "midi_note": 79,
+          "note_name": "G5",
+          "frequency_hz": 783.99,
+          "velocity": 101,
+          "channel": 0,
+          "percussion_name": null
+        },
+        {
+          "start_time_sec": 8.0,
+          "duration_sec": 0.25,
+          "midi_note": 81,
+          "note_name": "A5",
+          "frequency_hz": 880.0,
+          "velocity": 82,
+          "channel": 0,
+          "percussion_name": null
+        },
+        {
+          "start_time_sec": 8.5,
+          "duration_sec": 0.25,
+          "midi_note": 81,
+          "note_name": "A5",
+          "frequency_hz": 880.0,
+          "velocity": 83,
+          "channel": 0,
+          "percussion_name": null
+        },
+        {
+          "start_time_sec": 8.75,
+          "duration_sec": 0.5,
+          "midi_note": 81,
+          "note_name": "A5",
+          "frequency_hz": 880.0,
+          "velocity": 103,
+          "channel": 0,
+          "percussion_name": null
+        },
+        {
+          "start_time_sec": 9.25,
+          "duration_sec": 0.5,
+          "midi_note": 79,
+          "note_name": "G5",
+          "frequency_hz": 783.99,
+          "velocity": 90,
+          "channel": 0,
+          "percussion_name": null
+        },
+        {
+          "start_time_sec": 9.75,
+          "duration_sec": 0.25,
+          "midi_note": 74,
+          "note_name": "D5",
+          "frequency_hz": 587.33,
+          "velocity": 85,
+          "channel": 0,
+          "percussion_name": null
+        },
+        {
+          "start_time_sec": 10.0,
+          "duration_sec": 0.5,
+          "midi_note": 72,
+          "note_name": "C5",
+          "frequency_hz": 523.25,
+          "velocity": 110,
+          "channel": 0,
+          "percussion_name": null
+        },
+        {
+          "start_time_sec": 10.5,
+          "duration_sec": 0.5,
+          "midi_note": 74,
+          "note_name": "D5",
+          "frequency_hz": 587.33,
+          "velocity": 102,
+          "channel": 0,
+          "percussion_name": null
+        },
+        {
+          "start_time_sec": 11.0,
+          "duration_sec": 0.25,
+          "midi_note": 76,
+          "note_name": "E5",
+          "frequency_hz": 659.26,
+          "velocity": 94,
+          "channel": 0,
+          "percussion_name": null
+        },
+        {
+          "start_time_sec": 11.25,
+          "duration_sec": 0.5,
+          "midi_note": 81,
+          "note_name": "A5",
+          "frequency_hz": 880.0,
+          "velocity": 100,
+          "channel": 0,
+          "percussion_name": null
+        },
+        {
+          "start_time_sec": 11.75,
+          "duration_sec": 0.25,
+          "midi_note": 81,
+          "note_name": "A5",
+          "frequency_hz": 880.0,
+          "velocity": 99,
+          "channel": 0,
+          "percussion_name": null
+        },
+        {
+          "start_time_sec": 12.25,
+          "duration_sec": 0.25,
+          "midi_note": 81,
+          "note_name": "A5",
+          "frequency_hz": 880.0,
+          "velocity": 108,
+          "channel": 0,
+          "percussion_name": null
+        },
+        {
+          "start_time_sec": 12.5,
+          "duration_sec": 0.25,
+          "midi_note": 81,
+          "note_name": "A5",
+          "frequency_hz": 880.0,
+          "velocity": 110,
+          "channel": 0,
+          "percussion_name": null
+        },
+        {
+          "start_time_sec": 13.0,
+          "duration_sec": 0.5,
+          "midi_note": 79,
+          "note_name": "G5",
+          "frequency_hz": 783.99,
+          "velocity": 102,
+          "channel": 0,
+          "percussion_name": null
+        },
+        {
+          "start_time_sec": 13.5,
+          "duration_sec": 0.25,
+          "midi_note": 76,
+          "note_name": "E5",
+          "frequency_hz": 659.26,
+          "velocity": 95,
+          "channel": 0,
+          "percussion_name": null
+        }
+      ]
+    },
+    {
+      "track_index": 2,
+      "track_name": "Cello",
+      "instrument_id": 42,
+      "instrument_name": "Cello",
+      "is_percussion": false,
+      "channel": 1,
+      "note_count": 18,
+      "note_range": {
+        "min_note": "A3",
+        "max_note": "A4",
+        "min_frequency_hz": 220.0,
+        "max_frequency_hz": 440.0
+      },
+      "notes": [
+        {
+          "start_time_sec": 0.5,
+          "duration_sec": 0.25,
+          "midi_note": 62,
+          "note_name": "D4",
+          "frequency_hz": 293.66,
+          "velocity": 90,
+          "channel": 1,
+          "percussion_name": null
+        },
+        {
+          "start_time_sec": 1.25,
+          "duration_sec": 0.25,
+          "midi_note": 64,
+          "note_name": "E4",
+          "frequency_hz": 329.63,
+          "velocity": 102,
+          "channel": 1,
+          "percussion_name": null
+        },
+        {
+          "start_time_sec": 1.5,
+          "duration_sec": 0.25,
+          "midi_note": 60,
+          "note_name": "C4",
+          "frequency_hz": 261.63,
+          "velocity": 94,
+          "channel": 1,
+          "percussion_name": null
+        },
+        {
+          "start_time_sec": 2.75,
+          "duration_sec": 0.25,
+          "midi_note": 62,
+          "note_name": "D4",
+          "frequency_hz": 293.66,
+          "velocity": 80,
+          "channel": 1,
+          "percussion_name": null
+        },
+        {
+          "start_time_sec": 3.75,
+          "duration_sec": 0.25,
+          "midi_note": 67,
+          "note_name": "G4",
+          "frequency_hz": 392.0,
+          "velocity": 103,
+          "channel": 1,
+          "percussion_name": null
+        },
+        {
+          "start_time_sec": 4.25,
+          "duration_sec": 0.5,
+          "midi_note": 64,
+          "note_name": "E4",
+          "frequency_hz": 329.63,
+          "velocity": 81,
+          "channel": 1,
+          "percussion_name": null
+        },
+        {
+          "start_time_sec": 4.75,
+          "duration_sec": 0.25,
+          "midi_note": 67,
+          "note_name": "G4",
+          "frequency_hz": 392.0,
+          "velocity": 96,
+          "channel": 1,
+          "percussion_name": null
+        },
+        {
+          "start_time_sec": 5.0,
+          "duration_sec": 0.5,
+          "midi_note": 62,
+          "note_name": "D4",
+          "frequency_hz": 293.66,
+          "velocity": 108,
+          "channel": 1,
+          "percussion_name": null
+        },
+        {
+          "start_time_sec": 5.75,
+          "duration_sec": 0.5,
+          "midi_note": 60,
+          "note_name": "C4",
+          "frequency_hz": 261.63,
+          "velocity": 95,
+          "channel": 1,
+          "percussion_name": null
+        },
+        {
+          "start_time_sec": 6.25,
+          "duration_sec": 0.25,
+          "midi_note": 57,
+          "note_name": "A3",
+          "frequency_hz": 220.0,
+          "velocity": 101,
+          "channel": 1,
+          "percussion_name": null
+        },
+        {
+          "start_time_sec": 7.75,
+          "duration_sec": 0.5,
+          "midi_note": 60,
+          "note_name": "C4",
+          "frequency_hz": 261.63,
+          "velocity": 90,
+          "channel": 1,
+          "percussion_name": null
+        },
+        {
+          "start_time_sec": 8.25,
+          "duration_sec": 0.25,
+          "midi_note": 62,
+          "note_name": "D4",
+          "frequency_hz": 293.66,
+          "velocity": 97,
+          "channel": 1,
+          "percussion_name": null
+        },
+        {
+          "start_time_sec": 8.5,
+          "duration_sec": 0.5,
+          "midi_note": 64,
+          "note_name": "E4",
+          "frequency_hz": 329.63,
+          "velocity": 105,
+          "channel": 1,
+          "percussion_name": null
+        },
+        {
+          "start_time_sec": 9.5,
+          "duration_sec": 0.25,
+          "midi_note": 69,
+          "note_name": "A4",
+          "frequency_hz": 440.0,
+          "velocity": 98,
+          "channel": 1,
+          "percussion_name": null
+        },
+        {
+          "start_time_sec": 10.5,
+          "duration_sec": 0.25,
+          "midi_note": 67,
+          "note_name": "G4",
+          "frequency_hz": 392.0,
+          "velocity": 88,
+          "channel": 1,
+          "percussion_name": null
+        },
+        {
+          "start_time_sec": 11.5,
+          "duration_sec": 0.25,
+          "midi_note": 69,
+          "note_name": "A4",
+          "frequency_hz": 440.0,
+          "velocity": 104,
+          "channel": 1,
+          "percussion_name": null
+        },
+        {
+          "start_time_sec": 11.75,
+          "duration_sec": 0.25,
+          "midi_note": 67,
+          "note_name": "G4",
+          "frequency_hz": 392.0,
+          "velocity": 96,
+          "channel": 1,
+          "percussion_name": null
+        },
+        {
+          "start_time_sec": 12.25,
+          "duration_sec": 0.25,
+          "midi_note": 64,
+          "note_name": "E4",
+          "frequency_hz": 329.63,
+          "velocity": 101,
+          "channel": 1,
+          "percussion_name": null
+        }
+      ]
+    },
+    {
+      "track_index": 3,
+      "track_name": "Ocarina",
+      "instrument_id": 79,
+      "instrument_name": "Ocarina",
+      "is_percussion": false,
+      "channel": 2,
+      "note_count": 13,
+      "note_range": {
+        "min_note": "C5",
+        "max_note": "C6",
+        "min_frequency_hz": 523.25,
+        "max_frequency_hz": 1046.5
+      },
+      "notes": [
+        {
+          "start_time_sec": 1.25,
+          "duration_sec": 0.25,
+          "midi_note": 84,
+          "note_name": "C6",
+          "frequency_hz": 1046.5,
+          "velocity": 82,
+          "channel": 2,
+          "percussion_name": null
+        },
+        {
+          "start_time_sec": 1.5,
+          "duration_sec": 0.5,
+          "midi_note": 79,
+          "note_name": "G5",
+          "frequency_hz": 783.99,
+          "velocity": 102,
+          "channel": 2,
+          "percussion_name": null
+        },
+        {
+          "start_time_sec": 2.75,
+          "duration_sec": 0.25,
+          "midi_note": 76,
+          "note_name": "E5",
+          "frequency_hz": 659.26,
+          "velocity": 108,
+          "channel": 2,
+          "percussion_name": null
+        },
+        {
+          "start_time_sec": 3.0,
+          "duration_sec": 0.25,
+          "midi_note": 74,
+          "note_name": "D5",
+          "frequency_hz": 587.33,
+          "velocity": 97,
+          "channel": 2,
+          "percussion_name": null
+        },
+        {
+          "start_time_sec": 3.75,
+          "duration_sec": 0.25,
+          "midi_note": 79,
+          "note_name": "G5",
+          "frequency_hz": 783.99,
+          "velocity": 84,
+          "channel": 2,
+          "percussion_name": null
+        },
+        {
+          "start_time_sec": 4.75,
+          "duration_sec": 0.25,
+          "midi_note": 74,
+          "note_name": "D5",
+          "frequency_hz": 587.33,
+          "velocity": 97,
+          "channel": 2,
+          "percussion_name": null
+        },
+        {
+          "start_time_sec": 6.0,
+          "duration_sec": 0.25,
+          "midi_note": 72,
+          "note_name": "C5",
+          "frequency_hz": 523.25,
+          "velocity": 105,
+          "channel": 2,
+          "percussion_name": null
+        },
+        {
+          "start_time_sec": 7.75,
+          "duration_sec": 0.25,
+          "midi_note": 72,
+          "note_name": "C5",
+          "frequency_hz": 523.25,
+          "velocity": 109,
+          "channel": 2,
+          "percussion_name": null
+        },
+        {
+          "start_time_sec": 8.25,
+          "duration_sec": 0.25,
+          "midi_note": 72,
+          "note_name": "C5",
+          "frequency_hz": 523.25,
+          "velocity": 96,
+          "channel": 2,
+          "percussion_name": null
+        },
+        {
+          "start_time_sec": 10.0,
+          "duration_sec": 0.25,
+          "midi_note": 76,
+          "note_name": "E5",
+          "frequency_hz": 659.26,
+          "velocity": 90,
+          "channel": 2,
+          "percussion_name": null
+        },
+        {
+          "start_time_sec": 11.25,
+          "duration_sec": 0.25,
+          "midi_note": 79,
+          "note_name": "G5",
+          "frequency_hz": 783.99,
+          "velocity": 95,
+          "channel": 2,
+          "percussion_name": null
+        },
+        {
+          "start_time_sec": 12.5,
+          "duration_sec": 0.25,
+          "midi_note": 76,
+          "note_name": "E5",
+          "frequency_hz": 659.26,
+          "velocity": 109,
+          "channel": 2,
+          "percussion_name": null
+        },
+        {
+          "start_time_sec": 12.75,
+          "duration_sec": 0.25,
+          "midi_note": 74,
+          "note_name": "D5",
+          "frequency_hz": 587.33,
+          "velocity": 83,
+          "channel": 2,
+          "percussion_name": null
+        }
+      ]
+    },
+    {
+      "track_index": 4,
+      "track_name": "Demo Drums",
+      "instrument_id": -1,
+      "instrument_name": "Percussion Kit (打击乐套件)",
+      "is_percussion": true,
+      "channel": 9,
+      "note_count": 24,
+      "note_range": {
+        "min_note": "B1",
+        "max_note": "G#3",
+        "min_frequency_hz": 61.74,
+        "max_frequency_hz": 207.65
+      },
+      "notes": [
+        {
+          "start_time_sec": 0.0,
+          "duration_sec": 0.1198,
+          "midi_note": 35,
+          "note_name": "B1",
+          "frequency_hz": 61.74,
+          "velocity": 79,
+          "channel": 9,
+          "percussion_name": "Acoustic Bass Drum"
+        },
+        {
+          "start_time_sec": 0.5,
+          "duration_sec": 0.1198,
+          "midi_note": 38,
+          "note_name": "D2",
+          "frequency_hz": 73.42,
+          "velocity": 90,
+          "channel": 9,
+          "percussion_name": "Acoustic Snare"
+        },
+        {
+          "start_time_sec": 1.0,
+          "duration_sec": 0.1198,
+          "midi_note": 35,
+          "note_name": "B1",
+          "frequency_hz": 61.74,
+          "velocity": 85,
+          "channel": 9,
+          "percussion_name": "Acoustic Bass Drum"
+        },
+        {
+          "start_time_sec": 1.5,
+          "duration_sec": 0.1198,
+          "midi_note": 56,
+          "note_name": "G#3",
+          "frequency_hz": 207.65,
+          "velocity": 78,
+          "channel": 9,
+          "percussion_name": "Cowbell"
+        },
+        {
+          "start_time_sec": 2.0,
+          "duration_sec": 0.1198,
+          "midi_note": 35,
+          "note_name": "B1",
+          "frequency_hz": 61.74,
+          "velocity": 72,
+          "channel": 9,
+          "percussion_name": "Acoustic Bass Drum"
+        },
+        {
+          "start_time_sec": 2.5,
+          "duration_sec": 0.1198,
+          "midi_note": 38,
+          "note_name": "D2",
+          "frequency_hz": 73.42,
+          "velocity": 78,
+          "channel": 9,
+          "percussion_name": "Acoustic Snare"
+        },
+        {
+          "start_time_sec": 3.0,
+          "duration_sec": 0.1198,
+          "midi_note": 35,
+          "note_name": "B1",
+          "frequency_hz": 61.74,
+          "velocity": 70,
+          "channel": 9,
+          "percussion_name": "Acoustic Bass Drum"
+        },
+        {
+          "start_time_sec": 3.5,
+          "duration_sec": 0.1198,
+          "midi_note": 42,
+          "note_name": "F#2",
+          "frequency_hz": 92.5,
+          "velocity": 84,
+          "channel": 9,
+          "percussion_name": "Closed Hi-Hat"
+        },
+        {
+          "start_time_sec": 4.0,
+          "duration_sec": 0.1198,
+          "midi_note": 35,
+          "note_name": "B1",
+          "frequency_hz": 61.74,
+          "velocity": 73,
+          "channel": 9,
+          "percussion_name": "Acoustic Bass Drum"
+        },
+        {
+          "start_time_sec": 4.5,
+          "duration_sec": 0.1198,
+          "midi_note": 38,
+          "note_name": "D2",
+          "frequency_hz": 73.42,
+          "velocity": 71,
+          "channel": 9,
+          "percussion_name": "Acoustic Snare"
+        },
+        {
+          "start_time_sec": 5.0,
+          "duration_sec": 0.1198,
+          "midi_note": 35,
+          "note_name": "B1",
+          "frequency_hz": 61.74,
+          "velocity": 91,
+          "channel": 9,
+          "percussion_name": "Acoustic Bass Drum"
+        },
+        {
+          "start_time_sec": 5.5,
+          "duration_sec": 0.1198,
+          "midi_note": 42,
+          "note_name": "F#2",
+          "frequency_hz": 92.5,
+          "velocity": 80,
+          "channel": 9,
+          "percussion_name": "Closed Hi-Hat"
+        },
+        {
+          "start_time_sec": 6.0,
+          "duration_sec": 0.1198,
+          "midi_note": 35,
+          "note_name": "B1",
+          "frequency_hz": 61.74,
+          "velocity": 72,
+          "channel": 9,
+          "percussion_name": "Acoustic Bass Drum"
+        },
+        {
+          "start_time_sec": 6.5,
+          "duration_sec": 0.1198,
+          "midi_note": 38,
+          "note_name": "D2",
+          "frequency_hz": 73.42,
+          "velocity": 90,
+          "channel": 9,
+          "percussion_name": "Acoustic Snare"
+        },
+        {
+          "start_time_sec": 7.0,
+          "duration_sec": 0.1198,
+          "midi_note": 35,
+          "note_name": "B1",
+          "frequency_hz": 61.74,
+          "velocity": 91,
+          "channel": 9,
+          "percussion_name": "Acoustic Bass Drum"
+        },
+        {
+          "start_time_sec": 7.5,
+          "duration_sec": 0.1198,
+          "midi_note": 56,
+          "note_name": "G#3",
+          "frequency_hz": 207.65,
+          "velocity": 72,
+          "channel": 9,
+          "percussion_name": "Cowbell"
+        },
+        {
+          "start_time_sec": 8.0,
+          "duration_sec": 0.1198,
+          "midi_note": 35,
+          "note_name": "B1",
+          "frequency_hz": 61.74,
+          "velocity": 85,
+          "channel": 9,
+          "percussion_name": "Acoustic Bass Drum"
+        },
+        {
+          "start_time_sec": 8.5,
+          "duration_sec": 0.1198,
+          "midi_note": 38,
+          "note_name": "D2",
+          "frequency_hz": 73.42,
+          "velocity": 74,
+          "channel": 9,
+          "percussion_name": "Acoustic Snare"
+        },
+        {
+          "start_time_sec": 9.0,
+          "duration_sec": 0.1198,
+          "midi_note": 35,
+          "note_name": "B1",
+          "frequency_hz": 61.74,
+          "velocity": 93,
+          "channel": 9,
+          "percussion_name": "Acoustic Bass Drum"
+        },
+        {
+          "start_time_sec": 9.5,
+          "duration_sec": 0.1198,
+          "midi_note": 42,
+          "note_name": "F#2",
+          "frequency_hz": 92.5,
+          "velocity": 90,
+          "channel": 9,
+          "percussion_name": "Closed Hi-Hat"
+        },
+        {
+          "start_time_sec": 10.0,
+          "duration_sec": 0.1198,
+          "midi_note": 35,
+          "note_name": "B1",
+          "frequency_hz": 61.74,
+          "velocity": 77,
+          "channel": 9,
+          "percussion_name": "Acoustic Bass Drum"
+        },
+        {
+          "start_time_sec": 10.5,
+          "duration_sec": 0.1198,
+          "midi_note": 38,
+          "note_name": "D2",
+          "frequency_hz": 73.42,
+          "velocity": 90,
+          "channel": 9,
+          "percussion_name": "Acoustic Snare"
+        },
+        {
+          "start_time_sec": 11.0,
+          "duration_sec": 0.1198,
+          "midi_note": 35,
+          "note_name": "B1",
+          "frequency_hz": 61.74,
+          "velocity": 71,
+          "channel": 9,
+          "percussion_name": "Acoustic Bass Drum"
+        },
+        {
+          "start_time_sec": 11.5,
+          "duration_sec": 0.1198,
+          "midi_note": 56,
+          "note_name": "G#3",
+          "frequency_hz": 207.65,
+          "velocity": 82,
+          "channel": 9,
+          "percussion_name": "Cowbell"
+        }
+      ]
+    }
+  ]
+}
