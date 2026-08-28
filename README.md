@@ -12,7 +12,8 @@
 用 **Windows 系统声音 + 原生弹窗** "演奏"《人是猫》（洛天依）的 MIDI 伴奏：
 每个音符触发一个 pywin32 原生 Windows 弹窗（350×190，可自行改尺寸），
 同时用 pygame 播放经过变调的系统提示音（用 C:\Windows\Media 的 WAV 模拟乐器），
-同步播放人声与 MV 视频，顶部有半透明歌词悬浮窗，控制面板实时显示 MVP 排名。
+同步播放人声与 MV 视频，顶部有半透明歌词悬浮窗
+MIDI 下载：https://www.midishow.com/midi/251840.html
 
 ## 二、版权与开源声明（重要）
 
@@ -111,7 +112,7 @@ python tools\lyrics_timing_helper.py
 
 想演奏一首新歌（版权请自行确认），只需准备三样，全部放在本地、不会被提交：
 
-1. **MIDI 文件**：你自己的 MIDI，放到 `data\midi\你的歌.mid`，然后生成音符表：
+1. **MIDI 文件（这是必要的）**：你自己的 MIDI，放到 `data\midi\你的歌.mid`，然后生成音符表：
    ```bash
    python tools\midi_analyzer.py "data\midi\你的歌.mid" "data\midi_analysis.json"
    ```
